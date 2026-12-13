@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>훌라후프 카운터</title>
+<meta name="theme-color" content="#ffe94d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe94d,#1d1530);--ink:light-dark(#2a1238,#fff3fb);--pink:#ff3d8b;--teal:#14c3b2;--card:light-dark(#fff,#2b2145);--mut:light-dark(#6b4f74,#cbb8d8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,button,.btn,summary{font-family:Jua,system-ui,sans-serif;font-weight:400}
+.wrap{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;gap:12px}
+header svg{flex:none}
+h1{font-size:34px;line-height:1.05;margin:0}
+.sub{margin:4px 0 0;color:var(--mut);font-size:15px}
+.board{margin-top:14px;background:var(--pink);color:#fff;border-radius:22px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.big{font-size:84px;line-height:1}
+.meta{text-align:right;font-size:17px;font-family:Jua,sans-serif}
+.meta small{display:block;font-family:"Gowun Dodum",sans-serif;opacity:.9;font-size:14px}
+.stage{position:relative;margin-top:14px;border-radius:22px;overflow:hidden;background:#2a1238;min-height:220px;display:grid;place-items:center}
+.stage video{display:block;width:100%;height:auto}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.cd{position:absolute;inset:0;display:grid;place-items:center;font:400 140px/1 Jua,sans-serif;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}
+.empty{padding:28px 20px;text-align:center;color:#fff}
+.empty p{margin:0 0 14px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button,.btn{appearance:none;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font-size:19px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative}
+button:focus-visible,.btn:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.go{background:var(--teal);color:#062b28}
+.hot{background:var(--pink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.ctrl,.adj{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ctrl>*,.adj>*{flex:1 1 120px}
+.hint{margin:8px 2px 0;font-size:15px;color:var(--mut)}
+.err{color:#d1003f}
+.graph{margin-top:14px;background:var(--card);border-radius:18px;padding:10px 12px}
+.graph h2{font-size:18px;margin:0 0 4px}
+.graph canvas{display:block;width:100%;height:80px}
+details{margin-top:14px;background:var(--card);border-radius:18px;padding:12px 14px}
+summary{font-size:19px;cursor:pointer;min-height:32px}
+.row{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin-top:10px}
+.row input[type=range]{width:100%;height:32px;accent-color:var(--pink)}
+.row output{text-align:right;font-family:Jua,sans-serif}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:32px}
+.chk input{width:22px;height:22px;accent-color:var(--pink)}
+ol{padding-left:1.3em;margin:14px 0 0}
+ol li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><ellipse cx="29" cy="34" rx="25" ry="9" fill="none" stroke="#ff3d8b" stroke-width="5"/><circle cx="29" cy="11" r="7" fill="#2a1238"/><path d="M29 18v26M29 26l-11-6M29 26l11-6M29 44l-8 12M29 44l8 12" stroke="#2a1238" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M6 36a25 9 0 0 0 46 0" fill="none" stroke="#14c3b2" stroke-width="5"/></svg>
+<div><h1>훌라후프 카운터</h1><p class="sub">카메라로 비추면 몇 바퀴 돌렸는지 바로 세어 줘요</p></div>
+</header>
+
+<div class="board" aria-live="polite">
+<div class="big" id="count">0</div>
+<div class="meta"><span id="time">0.0초</span><small id="rate">1분에 0회 속도</small></div>
+</div>
+
+<div class="stage" id="stage">
+<div class="empty" id="empty">
+<p>휴대폰을 세워 두고<br>허리부터 발까지 나오게 비춰 주세요</p>
+<div class="pick">
+<button class="hot" id="bCam">카메라 켜기</button>
+<label class="btn">영상 파일로 세기<input type="file" accept="video/*" id="fLib"></label>
+</div>
+</div>
+<video id="v" playsinline muted autoplay hidden></video>
+<canvas id="ov" hidden></canvas>
+<div class="cd" id="cd" hidden></div>
+</div>
+<p class="hint" id="hint">처음 켤 때 카메라 권한을 허용해 주세요.</p>
+
+<div class="ctrl">
+<button class="go" id="bGo" disabled>시작</button>
+<button id="bReset" disabled>처음부터</button>
+<button id="bFlip" hidden>카메라 전환</button>
+</div>
+<div class="adj">
+<button id="bMinus">−1 빼기</button>
+<button id="bPlus">+1 더하기</button>
+</div>
+
+<div class="graph">
+<h2>움직임 그래프</h2>
+<canvas id="gr"></canvas>
+<p class="hint" style="margin-top:4px">분홍 점 하나가 한 바퀴예요. 한 바퀴에 점이 두 번씩 찍히면 감도를 낮춰 주세요.</p>
+</div>
+
+<details>
+<summary>설정</summary>
+<div class="row"><label for="sSize">상자 크기</label><input type="range" id="sSize" min="8" max="40" value="18"><output id="oSize">18</output></div>
+<div class="row"><label for="sSens">감도</label><input type="range" id="sSens" min="1" max="9" value="5"><output id="oSens">5</output></div>
+<div class="row"><label for="sGap">최소 간격</label><input type="range" id="sGap" min="150" max="700" step="25" value="280"><output id="oGap">0.28초</output></div>
+<label class="chk"><input type="checkbox" id="cSnd" checked> 바퀴마다 소리</label>
+<label class="chk"><input type="checkbox" id="cCd" checked> 시작 전 3초 카운트다운</label>
+</details>
+
+<ol>
+<li>휴대폰을 세워 두고 <b>카메라 켜기</b>를 눌러요. 정면에서 허리부터 발까지 보이게 놓아요.</li>
+<li>화면에서 <b>후프만 지나가고 몸은 안 걸리는 자리</b>(허리 바로 옆)를 눌러 분홍 상자를 옮겨요.</li>
+<li><b>시작</b>을 누르면 3초 뒤부터 세요. 상자가 반짝이고 소리가 날 때마다 1바퀴예요.</li>
+</ol>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const v=$('v'),ov=$('ov'),oc=ov.getContext('2d'),gr=$('gr'),gc=gr.getContext('2d');
+const pc=document.createElement('canvas'),px=pc.getContext('2d',{willReadFrequently:true});
+const roi={cx:.66,cy:.5,s:.18};
+let prev=null,sm=0,base=0,env=.05,armed=true,last=-1e9,count=0,run=false,flash=0,hist=[];
+let sens=.55,gap=280,mode=null,stream=null,facing='environment',url=null,lastT=-1;
+let runStart=0,acc=0,cdTimer=null,ac=null,wake=null;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const now=()=>mode==='file'?v.currentTime*1000:performance.now();
+
+function beep(f,d){
+  if(!$('cSnd').checked&&f!==440&&f!==880)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+    g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
+}
+async function keepAwake(on){
+  try{if(on&&'wakeLock' in navigator&&!wake)wake=await navigator.wakeLock.request('screen');
+      if(!on&&wake){await wake.release();wake=null;}}catch(e){}
+}
+function shown(){v.hidden=false;ov.hidden=false;$('empty').hidden=true;$('bGo').disabled=false;$('bReset').disabled=false;}
+
+async function startCam(){
+  stopSrc();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $('hint').innerHTML='<span class="err">이 브라우저에서는 카메라를 쓸 수 없어요. https 주소(GitHub Pages)에서 크롬·사파리로 열어 주세요.</span>';return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false});
+    v.srcObject=stream;v.removeAttribute('src');await v.play();
+    mode='cam';shown();$('bFlip').hidden=false;
+    $('hint').textContent='후프만 지나가는 자리(허리 옆)를 눌러 분홍 상자를 옮기세요.';
+  }catch(e){
+    $('hint').innerHTML='<span class="err">카메라를 열지 못했어요. 브라우저 설정에서 이 사이트의 카메라 권한을 허용해 주세요.</span>';
+  }
+}
+function stopSrc(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  if(url){URL.revokeObjectURL(url);url=null;}
+  v.srcObject=null;
+}
+function loadFile(f){
+  if(!f)return;stopSrc();
+  url=URL.createObjectURL(f);v.src=url;mode='file';$('bFlip').hidden=true;
+  v.addEventListener('loadeddata',()=>{v.pause();v.currentTime=.05;},{once:true});
+  shown();reset();
+  $('hint').textContent='후프만 지나가는 자리(허리 옆)를 눌러 분홍 상자를 옮기고 시작을 누르세요.';
+}
+$('bCam').addEventListener('click',startCam);
+$('fLib').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value='';});
+$('bFlip').addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';reset();startCam();});
+
+function elapsed(){return mode==='file'?v.currentTime:(acc+(run?performance.now()-runStart:0))/1000;}
+function reset(){
+  clearInterval(cdTimer);$('cd').hidden=true;
+  count=0;prev=null;hist=[];armed=true;last=-1e9;env=.05;base=0;sm=0;run=false;acc=0;
+  if(mode==='file'){v.pause();v.currentTime=.05;}
+  keepAwake(false);show();$('bGo').textContent='시작';
+}
+function show(){
+  $('count').textContent=count;
+  const t=elapsed();$('time').textContent=t.toFixed(1)+'초';
+  $('rate').textContent='1분에 '+(t>2?Math.round(count/t*60):0)+'회 속도';
+}
+
+function box(W,H){
+  const w=roi.s*W,h=roi.s*W*.8;
+  const x0=clamp(Math.round(roi.cx*W-w/2),0,W-2),y0=clamp(Math.round(roi.cy*H-h/2),0,H-2);
+  return [x0,y0,clamp(Math.round(w),2,W-x0),clamp(Math.round(h),2,H-y0)];
+}
+
+function frame(){
+  if(v.readyState<2||!v.videoWidth)return;
+  if(mode==='file'){if(v.currentTime===lastT)return;lastT=v.currentTime;}
+  const W=160,H=Math.round(160*v.videoHeight/v.videoWidth);
+  if(pc.width!==W||pc.height!==H){pc.width=W;pc.height=H;prev=null;}
+  px.drawImage(v,0,0,W,H);
+  const [x,y,w,h]=box(W,H),d=px.getImageData(x,y,w,h).data,n=w*h,cur=new Uint8Array(n);
+  for(let i=0,j=0;j<n;i+=4,j++)cur[j]=(d[i]*2+d[i+1]*5+d[i+2])>>3;
+  let m=0;
+  if(prev&&prev.length===n){let c=0;for(let j=0;j<n;j++)if(Math.abs(cur[j]-prev[j])>20)c++;m=c/n;}
+  prev=cur;
+  sm=sm*.35+m*.65;
+  env=Math.max(sm,env*.996,.04);
+  const hi=base+(env-base)*sens,lo=base+(env-base)*sens*.45;
+  base+=(Math.min(sm,lo)-base)*.03;
+  let hit=false;const t=now();
+  if(armed&&sm>hi&&sm>.03&&t-last>gap){
+    armed=false;last=t;
+    if(run){hit=true;count++;flash=performance.now();beep(1320,.06);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
+  }else if(!armed&&sm<lo)armed=true;
+  hist.push({m:sm,hi,hit});if(hist.length>180)hist.shift();
+  show();
+}
+
+function draw(){
+  const r=ov.getBoundingClientRect(),dp=devicePixelRatio||1;
+  if(r.width){
+    if(ov.width!==Math.round(r.width*dp)||ov.height!==Math.round(r.height*dp)){ov.width=Math.round(r.width*dp);ov.height=Math.round(r.height*dp);}
+    const W=ov.width,H=ov.height;oc.clearRect(0,0,W,H);
+    const w=roi.s*W,h=roi.s*W*.8,x=roi.cx*W-w/2,y=roi.cy*H-h/2;
+    const on=performance.now()-flash<160;
+    oc.fillStyle=on?'rgba(255,61,139,.6)':'rgba(255,61,139,.12)';oc.fillRect(x,y,w,h);
+    oc.lineWidth=4*dp;oc.strokeStyle='#ff3d8b';oc.strokeRect(x,y,w,h);
+    oc.font=(14*dp)+'px Jua, sans-serif';oc.fillStyle='#fff';oc.strokeStyle='rgba(0,0,0,.6)';oc.lineWidth=3*dp;
+    const lb='후프 지나가는 자리';oc.strokeText(lb,x,y-6*dp);oc.fillText(lb,x,y-6*dp);
+  }
+  const g=gr.getBoundingClientRect(),dp2=devicePixelRatio||1;
+  if(g.width){
+    if(gr.width!==Math.round(g.width*dp2)){gr.width=Math.round(g.width*dp2);gr.height=Math.round(g.height*dp2);}
+    const W=gr.width,H=gr.height;gc.clearRect(0,0,W,H);
+    const top=Math.max(.1,...hist.map(p=>p.m))*1.15,X=i=>i/179*W,Y=val=>H-val/top*H;
+    gc.lineWidth=2*dp2;gc.strokeStyle='rgba(20,195,178,.9)';gc.beginPath();hist.forEach((p,i)=>i?gc.lineTo(X(i),Y(p.m)):gc.moveTo(X(i),Y(p.m)));gc.stroke();
+    gc.setLineDash([4*dp2,4*dp2]);gc.strokeStyle='rgba(150,120,170,.7)';gc.beginPath();hist.forEach((p,i)=>i?gc.lineTo(X(i),Y(p.hi)):gc.moveTo(X(i),Y(p.hi)));gc.stroke();gc.setLineDash([]);
+    gc.fillStyle='#ff3d8b';hist.forEach((p,i)=>{if(p.hit){gc.beginPath();gc.arc(X(i),Y(p.m),4*dp2,0,7);gc.fill();}});
+  }
+  if(run&&mode==='cam')show();
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+if('requestVideoFrameCallback' in HTMLVideoElement.prototype){
+  const cb=()=>{frame();v.requestVideoFrameCallback(cb);};v.requestVideoFrameCallback(cb);
+}else{const lp=()=>{frame();requestAnimationFrame(lp);};requestAnimationFrame(lp);}
+
+let drag=false;
+const mv=e=>{const r=ov.getBoundingClientRect();roi.cx=clamp((e.clientX-r.left)/r.width,0,1);roi.cy=clamp((e.clientY-r.top)/r.height,0,1);prev=null;};
+ov.addEventListener('pointerdown',e=>{drag=true;ov.setPointerCapture(e.pointerId);mv(e);});
+ov.addEventListener('pointermove',e=>{if(drag)mv(e);});
+ov.addEventListener('pointerup',()=>drag=false);
+
+function go(){
+  run=true;runStart=performance.now();prev=null;armed=true;last=-1e9;
+  if(mode==='file')v.play().catch(()=>{});
+  keepAwake(true);$('bGo').textContent='잠깐 멈춤';
+  $('hint').textContent='세는 중… 상자가 반짝일 때마다 1바퀴예요.';
+}
+$('bGo').addEventListener('click',()=>{
+  beep(1,.001);
+  if(cdTimer!==null&&!$('cd').hidden){clearInterval(cdTimer);$('cd').hidden=true;$('bGo').textContent='시작';return;}
+  if(run){run=false;acc+=performance.now()-runStart;if(mode==='file')v.pause();keepAwake(false);$('bGo').textContent='이어서 세기';$('hint').textContent='멈췄어요. 총 '+count+'바퀴.';return;}
+  if(mode==='file'&&v.ended)reset();
+  if(!$('cCd').checked||mode==='file'){go();return;}
+  let n=3;$('cd').textContent=n;$('cd').hidden=false;beep(440,.15);$('bGo').textContent='취소';
+  cdTimer=setInterval(()=>{n--;
+    if(n>0){$('cd').textContent=n;beep(440,.15);}
+    else{clearInterval(cdTimer);$('cd').hidden=true;beep(880,.3);go();}
+  },1000);
+});
+v.addEventListener('ended',()=>{if(mode!=='file')return;run=false;keepAwake(false);$('bGo').textContent='다시 세기';$('hint').textContent='다 셌어요! 총 '+count+'바퀴. 틀렸으면 ±1로 고치세요.';show();});
+$('bReset').addEventListener('click',reset);
+$('bPlus').addEventListener('click',()=>{count++;show();});
+$('bMinus').addEventListener('click',()=>{count=Math.max(0,count-1);show();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run)keepAwake(true);});
+
+const bind=(id,out,fn,fmt)=>{const el=$(id);const u=()=>{fn(+el.value);$(out).textContent=fmt(+el.value);};el.addEventListener('input',u);u();};
+bind('sSize','oSize',x=>{roi.s=x/100;prev=null;},x=>x);
+bind('sSens','oSens',x=>{sens=.9-x*.07;},x=>x);
+bind('sGap','oGap',x=>{gap=x;},x=>(x/1000).toFixed(2)+'초');
+}
+</script>
+</body>
+</html>
