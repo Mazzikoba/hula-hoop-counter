@@ -1332,16 +1332,16 @@ const GD={
 };
 /* 관절 순서: 머리 목 골반 | 왼어깨 왼팔꿈치 왼손 | 오른어깨 오른팔꿈치 오른손 | 왼엉덩이 왼무릎 왼발 | 오른엉덩이 오른무릎 오른발 */
 const GP={
-  fs:[[60,16],[60,28],[60,62],[50,31],[47,47],[46,61],[70,31],[73,47],[74,61],[55,63],[55,91],[55,120],[65,63],[65,91],[65,120]],
+  fs:[[60,16],[60,28],[60,62],[50,31],[45,46],[43,59],[70,31],[75,46],[77,59],[55,63],[55,91],[55,120],[65,63],[65,91],[65,120]],
   jo:[[60,16],[60,28],[60,62],[50,31],[42,18],[38,5],[70,31],[78,18],[82,5],[55,63],[49,91],[42,120],[65,63],[71,91],[78,120]],
   hb:[[60,16],[60,28],[60,62],[50,31],[39,26],[37,13],[70,31],[81,26],[83,13],[55,63],[54,91],[54,120],[65,63],[66,91],[66,120]],
-  rb:[[60,16],[60,28],[60,62],[50,31],[48,47],[41,58],[70,31],[72,47],[79,58],[55,63],[55,91],[56,120],[65,63],[65,91],[64,120]],
+  rb:[[60,16],[60,28],[60,62],[50,31],[45,46],[37,56],[70,31],[75,46],[83,56],[55,63],[55,91],[56,120],[65,63],[65,91],[64,120]],
   ss:[[62,16],[60,28],[60,62],[60,31],[74,32],[88,32],[60,31],[74,34],[88,34],[60,63],[59,91],[58,120],[60,63],[61,91],[60,120]],
   sb:[[79,59],[71,68],[49,94],[70,70],[84,70],[98,69],[70,70],[84,72],[98,71],[49,95],[74,96],[58,120],[49,95],[76,96],[60,120]],
   ka:[[62,14],[60,26],[60,60],[60,29],[70,40],[79,32],[60,29],[50,45],[45,57],[60,61],[60,89],[60,118],[60,61],[86,62],[84,90]],
   kb:[[62,14],[60,26],[60,60],[60,29],[50,45],[45,57],[60,29],[70,40],[79,32],[60,61],[86,62],[84,90],[60,61],[60,89],[60,118]],
-  ls:[[53,24],[52,36],[52,70],[52,39],[51,55],[52,69],[52,39],[53,55],[54,69],[52,71],[38,95],[24,120],[52,71],[66,95],[80,120]],
-  lb:[[53,44],[52,56],[52,90],[52,59],[51,75],[52,89],[52,59],[53,75],[54,89],[52,91],[44,113],[24,120],[52,91],[79,92],[80,120]],
+  ls:[[53,24],[52,36],[52,70],[52,39],[43,52],[50,64],[52,39],[43,52],[50,64],[52,71],[38,95],[24,120],[52,71],[66,95],[80,120]],
+  lb:[[53,44],[52,56],[52,90],[52,59],[43,72],[50,84],[52,59],[43,72],[50,84],[52,91],[44,113],[24,120],[52,91],[79,92],[80,120]],
   b1:[[74,16],[72,28],[72,62],[72,31],[71,47],[72,61],[72,31],[73,47],[74,61],[72,63],[71,91],[70,120],[72,63],[73,91],[72,120]],
   b2:[[98,72],[90,81],[66,105],[89,83],[93,101],[98,120],[89,83],[95,101],[100,120],[66,106],[88,100],[70,120],[66,106],[90,100],[72,120]],
   b3:[[109,89],[102,92],[67,103],[100,94],[98,107],[98,120],[100,94],[100,107],[100,120],[67,104],[40,110],[13,118],[67,104],[40,111],[13,119]],
@@ -1377,28 +1377,44 @@ function gDraw(ts){
   const sc=Math.min(W/130,H/146),ox=(W-120*sc)/2,oy=(H-142*sc)/2+16*sc;
   c.save();c.translate(ox,oy);c.scale(sc,sc);c.lineCap='round';c.lineJoin='round';
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.2;c.beginPath();c.moveTo(-6,124.5);c.lineTo(126,124.5);c.stroke();
-  const f=gFrame(gKey,ts-gT0),p=f.p,side=GD[gKey].view==='side',NEAR=AC,FAR='#6d8c16';
-  const seg=(a,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(p[a[0]][0],p[a[0]][1]);for(let i=1;i<a.length;i++)c.lineTo(p[a[i]][0],p[a[i]][1]);c.stroke();};
-  const foot=(j,col)=>{c.strokeStyle=col;c.lineWidth=6.5;c.beginPath();c.moveTo(p[j][0]-1,p[j][1]+1);c.lineTo(p[j][0]+6,p[j][1]+2);c.stroke();};
+  const f=gFrame(gKey,ts-gT0),p=f.p,side=GD[gKey].view==='side',NEAR=AC,FAR='#5d7812';
+  const HALO='#181b10';
+  const path=a=>{c.beginPath();c.moveTo(p[a[0]][0],p[a[0]][1]);for(let i=1;i<a.length;i++)c.lineTo(p[a[i]][0],p[a[i]][1]);};
+  const limb=(a,col,w,halo)=>{if(halo){path(a);c.strokeStyle=HALO;c.lineWidth=w+3.2;c.stroke();}path(a);c.strokeStyle=col;c.lineWidth=w;c.stroke();};
+  const foot=(j,col,halo)=>{const q=p[j];if(halo){c.strokeStyle=HALO;c.lineWidth=8.4;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+6.5,q[1]+1.2);c.stroke();}
+    c.strokeStyle=col;c.lineWidth=5.2;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+6.5,q[1]+1.2);c.stroke();};
+  const poly=(pts,col,halo)=>{const tr=()=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();};
+    if(halo){tr();c.strokeStyle=HALO;c.lineWidth=5.4;c.stroke();}tr();c.fillStyle=col;c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();};
+  const head=col=>{const n=p[1],h=p[0],dx=h[0]-n[0],dy=h[1]-n[1],d=Math.hypot(dx,dy)||1,r=7.2,cx=n[0]+dx/d*(r+4.6),cy=n[1]+dy/d*(r+4.6);
+    c.fillStyle=HALO;c.beginPath();c.arc(cx,cy,r+1.6,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(cx,cy,r,0,7);c.fill();};
+  const torsoSide=()=>{const n=p[1],q=p[2],dx=q[0]-n[0],dy=q[1]-n[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,fx=uy,fy=-ux;
+    const P=(o,a,f)=>[o[0]+ux*a+fx*f,o[1]+uy*a+fy*f];
+    return [P(n,0,6.4),P(n,7,7),P(q,-3,4.6),P(q,1,3.6),P(q,1,-4.2),P(n,2,-5.4),P(n,0,-4.6)];};
+  const torsoFront=()=>[[p[3][0]-1.5,p[3][1]-2.5],[p[6][0]+1.5,p[6][1]-2.5],[p[12][0]+1.8,p[12][1]+1],[p[9][0]-1.8,p[9][1]+1]];
   const ell=(cx,cy,rx,ry,a0,a1,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.ellipse(cx,cy,rx,ry,0,a0,a1);c.stroke();};
+  // 바닥 그림자
+  const fx0=Math.min(p[11][0],p[14][0]),fx1=Math.max(p[11][0],p[14][0]),lift=Math.max(0,118-Math.max(p[11][1],p[14][1]));
+  c.fillStyle=`rgba(0,0,0,${.45-Math.min(.3,lift/40)})`;c.beginPath();c.ellipse((fx0+fx1)/2+(side?3:0),124,(fx1-fx0)/2+10-lift*.2,2.6,0,0,7);c.fill();
   let rope=null;
   if(f.ph!=null){const hy=(p[5][1]+p[8][1])/2,ay=Math.min(123,hy-76*Math.cos(f.ph));
     rope={cy:2*ay-hy,back:Math.sin(f.ph)<0};}
-  const drawRope=col=>{c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();c.moveTo(p[5][0],p[5][1]);c.quadraticCurveTo(60,rope.cy,p[8][0],p[8][1]);c.stroke();};
-  if(f.th!=null)ell(60+4*Math.cos(f.th),64,31,7.5,Math.PI,Math.PI*2,'#8a8a90',4);
-  if(rope&&rope.back)drawRope('#8a8a90');
+  const drawRope=col=>{c.strokeStyle=col;c.lineWidth=2.4;c.beginPath();c.moveTo(p[5][0],p[5][1]);c.quadraticCurveTo(60,rope.cy,p[8][0],p[8][1]);c.stroke();};
+  const hx=f.th!=null?60+4*Math.cos(f.th):0;
+  if(f.th!=null)ell(hx,57,27,6.5,Math.PI,Math.PI*2,'#7d7d84',3.6);
+  if(rope&&rope.back)drawRope('#7d7d84');
   if(side){
-    seg([3,4,5],FAR,8);seg([9,10,11],FAR,8.5);foot(11,FAR);
-    seg([1,2],NEAR,15);
-    seg([12,13,14],NEAR,8.5);foot(14,NEAR);seg([6,7,8],NEAR,8);
+    limb([3,4,5],FAR,5.6);limb([9,10,11],FAR,7);foot(11,FAR);
+    limb([12,13,14],NEAR,7,true);foot(14,NEAR,true);
+    poly(torsoSide(),NEAR,true);
+    const ax=p[2][0]-p[1][0],ay=p[2][1]-p[1][1],al=Math.hypot(ax,ay)||1,off=j=>Math.abs((p[j][0]-p[1][0])*ay-(p[j][1]-p[1][1])*ax)/al;
+    limb([6,7,8],NEAR,5.6,Math.max(off(7),off(8))>7.5);
   }else{
-    seg([9,10,11],NEAR,8.5);seg([12,13,14],NEAR,8.5);
-    seg([1,2],NEAR,16);seg([3,6],NEAR,9);seg([9,12],NEAR,10);
-    seg([3,4,5],NEAR,8);seg([6,7,8],NEAR,8);
+    limb([9,10,11],NEAR,7);limb([12,13,14],NEAR,7);
+    poly(torsoFront(),NEAR,true);
+    limb([3,4,5],NEAR,5.6,true);limb([6,7,8],NEAR,5.6,true);
   }
-  c.fillStyle=NEAR;c.beginPath();c.arc(p[0][0],p[0][1],8.5,0,Math.PI*2);c.fill();
-  if(f.th!=null){ell(60+4*Math.cos(f.th),64,31,7.5,0,Math.PI,'#f2f2f2',4);
-    const a=f.th*1.0;c.fillStyle='#000';const mx=60+4*Math.cos(f.th)+31*Math.cos(a),my=64+7.5*Math.sin(a);if(Math.sin(a)>0){c.beginPath();c.arc(mx,my,1.6,0,7);c.fill();}}
+  head(NEAR);
+  if(f.th!=null){c.strokeStyle=HALO;c.lineWidth=6.4;c.beginPath();c.ellipse(hx,57,27,6.5,0,0,Math.PI);c.stroke();ell(hx,57,27,6.5,0,Math.PI,'#f2f2f2',3.6);}
   if(rope&&!rope.back)drawRope('#f2f2f2');
   c.restore();
   const cap=$('hx-gCap'),txt=(f.n?`<b>${f.step}</b>`:'')+esc(f.cap);if(cap.dataset.t!==txt){cap.dataset.t=txt;cap.innerHTML=txt;}
