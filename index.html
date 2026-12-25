@@ -110,7 +110,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </div>
 
 <style>
-#hx-home{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 150px)}
+#hx-home{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 32px)}
 .hd{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px}
 .brand b{font-size:19px;font-weight:800;letter-spacing:.06em}
@@ -142,6 +142,21 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .pri svg{width:18px;height:18px;fill:#000}
 .sec{height:44px;border-radius:14px;color:var(--tx2);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .err{color:var(--red);font-size:13.5px;text-align:center;font-weight:600}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:26px 2px 10px}
+.sect h3{margin:0;font-size:17px;font-weight:700}
+.sect span{font-size:12.5px;color:var(--tx2)}
+.exg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exc{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 14px 13px;min-height:158px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;transition:transform .12s,background .12s}
+.exc:active{transform:scale(.97);background:var(--s2)}
+.exc .ic{width:52px;height:52px;border-radius:16px;background:var(--ac2);color:var(--ac);display:grid;place-items:center}
+.exc .ic svg.i{width:30px;height:30px;stroke-width:1.7}
+.exc .go2{position:absolute;top:14px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--s3);display:grid;place-items:center;color:var(--tx)}
+.exc .go2 svg{width:12px;height:12px;fill:currentColor}
+.exc b{font-size:17px;font-weight:700;margin-top:auto;line-height:1.25}
+.exc .rec{font-size:12.5px;color:var(--tx2);margin-top:3px}
+.exc .rec em{font-style:normal;color:var(--tx);font-weight:700}
+.foot{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.foot .sec{width:100%;border:1px solid var(--line)}
 .tip{color:var(--tx3);font-size:12.5px;margin-top:16px;text-align:center}
 </style>
 <div id="hx-home">
@@ -153,10 +168,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <button class="cb" id="hx-bSetHome" aria-label="설정"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </div>
 <div class="wrap" id="hx-homeBody"></div>
-<div class="cta">
-<div class="err" id="hx-err"></div>
-<button class="pri" id="hx-bCam"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>운동 시작</button>
-<label class="sec bt"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>찍어 둔 영상 분석<input type="file" accept="video/*" id="hx-fHome"></label>
+<div class="wrap"><div class="err" id="hx-err" style="margin-top:12px"></div></div>
+<div class="wrap foot">
+<button class="sec" id="hx-bFile"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>찍어 둔 영상으로 분석하기</button>
 </div>
 </div>
 
@@ -294,10 +308,10 @@ const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const AC='#c8ff2e';
 const EX={
-  hoop:{name:'훌라후프',unit:'회전',rate:'rpm',rateL:'RPM',gap:200,tip:'정면 · 머리부터 발끝까지',icon:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v8M9 21l3-6 3 6"/><ellipse cx="12" cy="12" rx="8.5" ry="2.6"/>'},
-  rope:{name:'줄넘기',unit:'회',rate:'회/분',rateL:'회/분',gap:170,tip:'정면 · 발끝까지 보이게',icon:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M9.5 20.5 12 14l2.5 6.5M8.5 10h7"/><path d="M5 8c0 9.5 3 13 7 13s7-3.5 7-13"/>'},
-  jack:{name:'팔벌려뛰기',unit:'회',rate:'회/분',rateL:'회/분',gap:350,tip:'정면 · 손끝부터 발끝까지',icon:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M4.5 3.5 12 9l7.5-5.5M6.5 21l5.5-7 5.5 7"/>'},
-  squat:{name:'스쿼트',unit:'회',rate:'회/분',rateL:'회/분',gap:600,tip:'정면이나 옆 · 머리부터 발끝까지',icon:'<circle cx="9" cy="4.5" r="2"/><path d="M9 7l1.5 6H16M10.5 13 7.5 17v4M16 13l-.5 8M5.5 10H14"/>'}
+  hoop:{name:'훌라후프',unit:'회전',rate:'rpm',rateL:'RPM',gap:200,tip:'정면 · 머리부터 발끝까지',icon:'<circle cx="12" cy="4" r="2.1"/><path d="M12 7.2v6.6M12 13.8l-2.6 6.7M12 13.8l2.6 6.7M12 9.2 8.6 11M12 9.2l3.4 1.8"/><path d="M3.8 11.6c0 1.5 3.7 2.7 8.2 2.7s8.2-1.2 8.2-2.7"/><path d="M3.8 11.6c0-1.1 2.2-2.1 5.4-2.5M20.2 11.6c0-1.1-2.2-2.1-5.4-2.5" opacity=".45"/>'},
+  rope:{name:'줄넘기',unit:'회',rate:'회/분',rateL:'회/분',gap:170,tip:'정면 · 발끝까지 보이게',icon:'<circle cx="12" cy="3.9" r="2.1"/><path d="M12 7v6.4M12 13.4l-1.8 5.4M12 13.4l1.8 5.4M12 8.8 5.6 11.4M12 8.8l6.4 2.6"/><path d="M5.6 11.4C4 18.6 7.6 21.6 12 21.6s8-3 6.4-10.2" opacity=".8"/>'},
+  jack:{name:'팔벌려뛰기',unit:'회',rate:'회/분',rateL:'회/분',gap:350,tip:'정면 · 손끝부터 발끝까지',icon:'<circle cx="12" cy="4" r="2.1"/><path d="M12 7.2v6.8M12 8.8 6.2 4.6M12 8.8l5.8-4.2M12 14l-4.6 6.6M12 14l4.6 6.6"/><path d="M4 21.4h16" opacity=".35"/>'},
+  squat:{name:'스쿼트',unit:'회',rate:'회/분',rateL:'회/분',gap:600,tip:'정면이나 옆 · 머리부터 발끝까지',icon:'<circle cx="8.2" cy="4.4" r="2.1"/><path d="M8.8 7.2 10.8 13h5.1l-.9 7.4h2.8M9.5 9h6.8"/><path d="M4.5 21.4h15" opacity=".35"/>'}
 };
 let ex=EX[S.ex]?S.ex:'hoop';
 const poseOn=()=>ex!=='hoop'||S.pose;
@@ -655,10 +669,10 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 const openSet=()=>{poseUI();openSheet('shSet');};
 $('hx-bSet').addEventListener('click',openSet);$('hx-bSetHome').addEventListener('click',openSet);
 $('hx-bHist').addEventListener('click',()=>{renderHist();openSheet('shHist');});
-$('hx-bCam').addEventListener('click',()=>{tone(1,1,.001,.0001);exThen=()=>startCam();renderExList();openSheet('shEx');});
+$('hx-bFile').addEventListener('click',()=>{renderExList(true);openSheet('shEx');});
 $('hx-bFlip').addEventListener('click',()=>{if(phase!=='idle')return;facing=facing==='environment'?'user':'environment';startCam();});
 $('hx-bHome').addEventListener('click',goHome);$('hx-bClose').addEventListener('click',goHome);
-['fHome','fSet'].forEach(id=>$(id).addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value='';}));
+['fSet'].forEach(id=>$(id).addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value='';}));
 
 /* ---------- 설정 ---------- */
 const saveS=()=>LS.set('hoop.set.v2',S);
@@ -671,6 +685,7 @@ $('hx-bPoseRetry').addEventListener('click',()=>{poseTries=0;poseState='off';mod
 /* ---------- 결과·기록·홈 ---------- */
 const DOW=['일','월','화','수','목','금','토'];
 const fmtD=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DOW[d.getDay()]+') '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const fmtS=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 const durTxt=s=>s>=60?Math.floor(s/60)+'분 '+Math.round(s%60)+'초':s.toFixed(1)+'초';
 const durShort=s=>s>=60?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):s.toFixed(1)+'초';
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();};
@@ -711,7 +726,7 @@ function stats(){
 }
 function weekHTML(w){const mx=Math.max(1,...w.map(x=>x.sum));
   return `<div class="week">${w.map(x=>`<div class="wk${x.td?' td':''}"><b class="num">${x.sum||''}</b><i style="height:${Math.max(3,x.sum/mx*78)}px"></i><em>${x.td?'오늘':DOW[x.d.getDay()]}</em></div>`).join('')}</div>`;}
-function listHTML(arr,_b,off=0){const b=bests();return arr.map((r,i)=>{const e=EX[exOf(r)];return `<button class="it" data-i="${i+off}"><span class="d"><span class="x2">${e.name}</span>${fmtD(r.ts)}${r.count===b[exOf(r)]?'<em>BEST</em>':''}</span><span class="c num">${r.count}<small>${e.unit}</small></span><span class="m">${durShort(r.dur)} · 평균 ${r.avg||'–'} ${e.rate} · 최고 ${r.max||'–'}</span>${spark(r.series)}</button>`;}).join('');}
+function listHTML(arr,_b,off=0){const b=bests();return arr.map((r,i)=>{const e=EX[exOf(r)];return `<button class="it" data-i="${i+off}"><span class="d"><span class="x2">${e.name}</span>${fmtS(r.ts)}${r.count===b[exOf(r)]?'<em>BEST</em>':''}</span><span class="c num">${r.count}<small>${e.unit}</small></span><span class="m">${durShort(r.dur)} · 평균 ${r.avg||'–'} ${e.rate} · 최고 ${r.max||'–'}</span>${spark(r.series)}</button>`;}).join('');}
 function bindList(root){root.querySelectorAll('.it').forEach(b=>b.onclick=()=>showResult(hist[+b.dataset.i],false,true));}
 function renderHist(){
   const s=stats();
@@ -721,13 +736,15 @@ function renderHist(){
   bindList($('hx-histBody'));
 }
 function renderHome(){
-  const s=stats();
+  const s=stats(),b=bests();
   $('hx-homeBody').innerHTML=`<div class="hero"><div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>
-  ${exTiles()}
-  <div class="card"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
+  <div class="sect"><h3>운동</h3><span>눌러서 바로 시작</span></div>
+  <div class="exg">${Object.keys(EX).map(k=>{const t=s.td.filter(r=>exOf(r)===k).reduce((a,r)=>a+r.count,0);return `<button class="exc" data-k="${k}" aria-label="${EX[k].name} 시작"><span class="ic">${ico(k)}</span><span class="go2"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><b>${EX[k].name}</b><span class="rec">최고 <em class="num">${b[k]||'–'}</em>${t?` · 오늘 <em class="num">${t}</em>`:''}</span></button>`;}).join('')}</div>
+  <div class="card" style="margin-top:22px"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
   <div class="card" style="padding:6px 2px"><div class="ch" style="padding:10px 14px 0;margin-bottom:2px"><h3>최근 세션</h3>${hist.length>3?'<button id="hx-bAll">전체 보기</button>':''}</div>${hist.length?listHTML(hist.slice(0,3),s.best):'<p class="empty">기록이 여기에 쌓여요</p>'}</div>
-  <p class="tip">휴대폰을 세워 두고 머리부터 발끝까지 화면에 담아 주세요</p>`;
+  `;
   bindList($('hx-homeBody'));
+  $('hx-homeBody').querySelectorAll('.exc').forEach(c=>c.onclick=()=>{tone(1,1,.001,.0001);setEx(c.dataset.k);startCam();});
   if($('hx-bAll'))$('hx-bAll').onclick=()=>{renderHist();openSheet('shHist');};
 }
 
@@ -739,13 +756,16 @@ function applyEx(){
 }
 function setEx(k){ex=k;S.ex=k;LS.set('hoop.set.v2',S);resetDet();setPick(false);applyEx();if(mode&&poseOn())initPose();}
 let exThen=null;
-function renderExList(){
+function renderExList(file){
   const b=bests();
-  $('hx-exList').innerHTML=Object.keys(EX).map(k=>`<button class="exr${k===ex?' on':''}" data-k="${k}"><span class="exi">${ico(k)}</span><span><b>${EX[k].name}</b><small>${EX[k].tip}</small></span><span class="bst">최고<b class="num">${b[k]||'–'}</b></span></button>`).join('');
-  $('hx-exList').querySelectorAll('.exr').forEach(x=>x.onclick=()=>{setEx(x.dataset.k);closeSheets();if(exThen)exThen();});
+  $('hx-exList').innerHTML=Object.keys(EX).map(k=>file
+    ?`<label class="exr bt"><span class="exi">${ico(k)}</span><span><b>${EX[k].name}</b><small>이 운동을 찍은 영상 고르기</small></span><input type="file" accept="video/*" data-k="${k}"></label>`
+    :`<button class="exr${k===ex?' on':''}" data-k="${k}"><span class="exi">${ico(k)}</span><span><b>${EX[k].name}</b><small>${EX[k].tip}</small></span><span class="bst">최고<b class="num">${b[k]||'–'}</b></span></button>`).join('');
+  $('hx-exList').querySelectorAll('button.exr').forEach(x=>x.onclick=()=>{setEx(x.dataset.k);closeSheets();if(exThen)exThen();});
+  $('hx-exList').querySelectorAll('input[type=file]').forEach(x=>x.onchange=e=>{const f=e.target.files[0];if(!f)return;setEx(x.dataset.k);loadFile(f);});
+  const sh=$('hx-shEx');sh.querySelector('h2').textContent=file?'영상으로 분석':'운동 선택';sh.querySelector('.sh p').textContent=file?'어떤 운동을 찍은 영상인지 골라 주세요':'폰을 세워 두고 전신이 화면에 들어오게 해 주세요';
 }
-$('hx-bCam').onclick=null;
-$('hx-bEx').addEventListener('click',()=>{if(phase!=='idle')return;exThen=()=>{if(ex==='hoop'&&!tgt)setPick(true);else coach(EX[ex].name+' · 폰은 '+EX[ex].tip,3000);};renderExList();openSheet('shEx');});
+$('hx-bEx').addEventListener('click',()=>{if(phase!=='idle')return;renderExList(false);exThen=()=>{if(ex==='hoop'&&!tgt)setPick(true);else coach(EX[ex].name+' · 폰은 '+EX[ex].tip,3000);};renderExList();openSheet('shEx');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess)keepAwake(true);});
 swatch();setGo();applyEx();renderHome();
 }
