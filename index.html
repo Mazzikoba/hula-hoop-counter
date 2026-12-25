@@ -172,7 +172,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 <p class="grp">후프 찾기</p>
 <div class="tg"><div><b>후프 색</b><small>화면 속 후프를 톡 눌러 색을 알려 줘요</small></div><button class="pill" id="bPick2"><span class="sws" id="sw2"></span>다시 찍기</button></div>
 <div class="rg"><div class="top"><b>색 허용 범위</b><output id="oTol"></output></div><input type="range" id="sTol" min="10" max="45"><small style="color:var(--mut)">후프를 자주 놓치면 올리고, 다른 물건까지 잡히면 내려요</small></div>
-<div class="tg"><div><b>AI 몸 추적</b><small>관절을 찾아서 허리 주변만 살펴봐요</small></div><input type="checkbox" class="tsw" id="cPose"></div>
+<div class="tg"><div><b>AI 몸 추적</b><small>관절을 찾아서 허리 주변만 살펴봐요</small><small id="poseSt" style="margin-top:4px;font-weight:700"></small><button class="pill" id="bPoseRetry" style="margin-top:8px" hidden>다시 시도</button></div><input type="checkbox" class="tsw" id="cPose"></div>
 <div class="tg"><div><b>박자 필터</b><small>평소 박자보다 너무 빨리 들어온 신호는 버려요</small></div><input type="checkbox" class="tsw" id="cRhy"></div>
 <p class="grp">기록</p>
 <div class="tg"><div><b>후프가 떨어지면 자동 종료</b><small>바퀴가 멈추면 알아서 기록을 저장해요</small></div><input type="checkbox" class="tsw" id="cAuto"></div>
@@ -285,15 +285,46 @@ function toScr(u,w,f){let x=f.ox+u*f.dw;if(mirror)x=f.W-x;return [x,f.oy+w*f.dh]
 function toVid(x,y,f){if(mirror)x=f.W-x;return [(x-f.ox)/f.dw,(y-f.oy)/f.dh];}
 
 /* ---------- AI 몸 추적 ---------- */
+/* 인식 프로그램: 이 사이트에 같이 올린 파일 → 안 되면 jsdelivr → unpkg 순서로 시도
+   인식 모델: 먼저 통째로 받아 둔 뒤(재시도 포함) 메모리에서 바로 넘김 */
+const LIBS=[['./mp/vision_bundle.mjs','./mp/wasm','사이트'],[CDN+'/vision_bundle.mjs',CDN+'/wasm','jsdelivr'],['https://unpkg.com/@mediapipe/tasks-vision@'+VER+'/vision_bundle.mjs','https://unpkg.com/@mediapipe/tasks-vision@'+VER+'/wasm','unpkg']];
+let poseErr='',poseInfo='',modelBuf=null,poseTries=0;
+async function getModel(){
+  if(modelBuf)return modelBuf;
+  let err='';
+  for(let i=0;i<3;i++){
+    try{const r=await fetch(MODEL,{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+      modelBuf=new Uint8Array(await r.arrayBuffer());if(modelBuf.length<100000)throw new Error('파일이 너무 작음');return modelBuf;}
+    catch(e){err=e.message||String(e);modelBuf=null;await new Promise(z=>setTimeout(z,800*(i+1)));}
+  }
+  throw new Error('모델 다운로드 실패 ('+err+')');
+}
 async function initPose(){
   if(pose||poseState==='loading'||!S.pose)return;
-  poseState='loading';
-  try{const V=await import(CDN+'/vision_bundle.mjs');
-    const fs=await V.FilesetResolver.forVisionTasks(CDN+'/wasm');
-    const o=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
-    try{pose=await V.PoseLandmarker.createFromOptions(fs,o('GPU'));}catch(e){pose=await V.PoseLandmarker.createFromOptions(fs,o('CPU'));}
-    poseState='on';
-  }catch(e){poseState='fail';console.warn(e);}
+  poseState='loading';poseErr='';poseTries++;poseUI();
+  let buf;
+  try{buf=await getModel();}catch(e){poseState='fail';poseErr=e.message;poseUI();retryLater();return;}
+  const o=d=>({baseOptions:{modelAssetBuffer:buf,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+  const errs=[];
+  for(const [lib,wasm,name] of LIBS){
+    let V;
+    try{V=await import(lib);}catch(e){errs.push(name+' 불러오기 실패');continue;}
+    for(const d of ['GPU','CPU']){
+      try{const fs=await V.FilesetResolver.forVisionTasks(wasm);
+        const p=await V.PoseLandmarker.createFromOptions(fs,o(d));
+        const tc=document.createElement('canvas');tc.width=tc.height=64;p.detectForVideo(tc,performance.now());
+        pose=p;poseState='on';poseInfo=name+' · '+d;poseUI();return;}
+      catch(e){errs.push(name+' '+d+': '+String(e&&e.message||e).slice(0,60));}
+    }
+  }
+  poseState='fail';poseErr=errs.join(' / ');console.warn(errs);poseUI();retryLater();
+}
+function retryLater(){if(poseTries<3)setTimeout(()=>{if(poseState==='fail'&&S.pose&&mode){poseState='off';initPose();}},6000);}
+function poseUI(){
+  const e=$('poseSt');if(!e)return;
+  e.textContent=!S.pose?'꺼져 있어요':poseState==='loading'?'불러오는 중… (처음엔 10초쯤 걸려요)':poseState==='on'?'작동 중 ('+poseInfo+')':poseState==='fail'?'실패: '+poseErr:'대기 중';
+  e.style.color=poseState==='fail'?'#c2185b':'';
+  $('bPoseRetry').hidden=poseState!=='fail';
 }
 
 /* ---------- 영상 소스 ---------- */
@@ -517,7 +548,7 @@ function openSheet(id){document.querySelectorAll('.sheet.on').forEach(s=>s.class
 function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('back').classList.remove('on');}
 $('back').addEventListener('click',closeSheets);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
-$('bSet').addEventListener('click',()=>openSheet('shSet'));
+$('bSet').addEventListener('click',()=>{poseUI();openSheet('shSet');});
 $('bHist').addEventListener('click',()=>{renderHist();openSheet('shHist');});
 $('bHist2').addEventListener('click',()=>{renderHist();openSheet('shHist');});
 $('bCam').addEventListener('click',()=>{tone(1,1,.001,.0001);startCam();});
@@ -528,7 +559,8 @@ $('bHome').addEventListener('click',goHome);
 /* ---------- 설정 연결 ---------- */
 const saveS=()=>LS.set('hoop.set.v2',S);
 [['cPose','pose'],['cRhy','rhy'],['cAuto','auto'],['cCd','cd'],['cSnd','snd'],['cDbg','dbg']].forEach(([id,k])=>{
-  const el=$(id);el.checked=!!S[k];el.addEventListener('change',()=>{S[k]=el.checked;saveS();if(k==='pose'&&S.pose&&mode)initPose();if(k==='pose'&&!S.pose)lm=null;});});
+  const el=$(id);el.checked=!!S[k];el.addEventListener('change',()=>{S[k]=el.checked;saveS();if(k==='pose'&&S.pose&&mode)initPose();if(k==='pose'&&!S.pose)lm=null;poseUI();});});
+$('bPoseRetry').addEventListener('click',()=>{poseTries=0;poseState='off';modelBuf=null;initPose();});
 [['sTol','oTol','tol',x=>x],['sAuto','oAuto','autoSec',x=>x+'초']].forEach(([id,o,k,fmt])=>{
   const el=$(id);el.value=S[k];$(o).textContent=fmt(S[k]);el.addEventListener('input',()=>{S[k]=+el.value;$(o).textContent=fmt(S[k]);saveS();});});
 
