@@ -1406,6 +1406,7 @@ function gDraw(ts){
   if(GD[gKey].img&&gImgs[gKey]&&gImgs[gKey].every(im=>im.complete&&im.naturalWidth)){
     const f=gImgDraw(c,W,H,ts-gT0),cap=$('hx-gCap'),txt=(f.n?`<b>${f.step}</b>`:'')+esc(f.cap);if(cap.dataset.t!==txt){cap.dataset.t=txt;cap.innerHTML=txt;}
     gRAF=requestAnimationFrame(gDraw);return;}
+  if(GD[gKey].img){gT0=ts;gRAF=requestAnimationFrame(gDraw);return;} // 그림 불러오는 중: 아무것도 그리지 않음
   const sc=Math.min(W/130,H/146),ox=(W-120*sc)/2,oy=(H-142*sc)/2+16*sc;
   c.save();c.translate(ox,oy);c.scale(sc,sc);c.lineCap='round';c.lineJoin='round';
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.2;c.beginPath();c.moveTo(-6,124.5);c.lineTo(126,124.5);c.stroke();
@@ -1452,10 +1453,13 @@ function gDraw(ts){
   const cap=$('hx-gCap'),txt=(f.n?`<b>${f.step}</b>`:'')+esc(f.cap);if(cap.dataset.t!==txt){cap.dataset.t=txt;cap.innerHTML=txt;}
   gRAF=requestAnimationFrame(gDraw);
 }
+function gLoad(k){const g=GD[k];if(!g||!g.img)return;
+  const mk=(u,r)=>{const im=new Image();im.decoding='async';im.src=u+(r?'&r='+Date.now():'');im.onerror=()=>{if(!im._re){const n=mk(u,1);n._re=1;const a=gImgs[k],j=a.indexOf(im);if(j>=0)a[j]=n;}};return im;};
+  if(!gImgs[k])gImgs[k]=g.img.map(u=>mk(u));else gImgs[k]=gImgs[k].map((im,j)=>im.complete&&!im.naturalWidth?mk(g.img[j],1):im);}
+setTimeout(()=>Object.keys(GD).forEach(gLoad),1200);
 function openGuide(k,after){
   gKey=k;gAfter=after||null;const g=GD[k],e=EX[k];
-  if(g.img){const mk=(u,r)=>{const im=new Image();im.decoding='async';im.src=u+(r?'&r='+Date.now():'');im.onerror=()=>{if(!im._re){const n=mk(u,1);n._re=1;const a=gImgs[k],j=a.indexOf(im);if(j>=0)a[j]=n;}};return im;};
-    if(!gImgs[k])gImgs[k]=g.img.map(u=>mk(u));else gImgs[k]=gImgs[k].map((im,j)=>im.complete&&!im.naturalWidth?mk(g.img[j],1):im);}
+  gLoad(k);
   $('hx-gH').textContent=e.name;
   $('hx-gBody').innerHTML=`<div class="gs"><h4>이렇게 하세요</h4><ol class="gl">${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
   <div class="gs"><h4>이건 피하세요</h4><ul class="gx">${g.bad.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
