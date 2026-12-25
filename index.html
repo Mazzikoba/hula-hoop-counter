@@ -41,7 +41,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cb{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:grid;place-items:center}
 .cb svg.i{width:18px;height:18px}
-.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.exb{height:40px;padding:0 10px 0 16px;border-radius:20px;background:rgba(255,255,255,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;gap:4px;font-size:14.5px;font-weight:700}
+.exb svg.i{width:18px;height:18px;color:var(--tx2)}
 .dot{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:11.5px;font-weight:600;color:var(--tx2)}
 .dot i{width:6px;height:6px;border-radius:50%;background:var(--tx3)}
 .dot.ok i{background:var(--ac)}.dot.warn i{background:var(--amb)}.dot.bad i{background:var(--red)}
@@ -77,19 +79,21 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div id="hx-hud" hidden>
 <div class="top">
 <button class="cb" id="hx-bClose" aria-label="처음 화면"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-<div class="dots">
-<span class="dot" id="hx-dBody"><i></i>몸</span>
-<span class="dot" id="hx-dHoop"><i></i>후프</span>
-<span class="dot" id="hx-dBeat"><i></i>박자</span>
-</div>
+<button class="exb" id="hx-bEx" aria-label="운동 바꾸기"><span id="hx-exName">훌라후프</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+<span style="width:40px"></span>
 </div>
 <div class="metric">
 <div class="ph" id="hx-ph">대기</div>
 <div id="hx-count" class="num">0</div>
 <div class="row3">
 <div><b id="hx-tTime" class="num">0:00</b><span>시간</span></div>
-<div><b id="hx-tCur" class="num">–</b><span>현재 RPM</span></div>
-<div><b id="hx-tAvg" class="num">–</b><span>평균 RPM</span></div>
+<div><b id="hx-tCur" class="num">–</b><span id="hx-tCurL">현재 RPM</span></div>
+<div><b id="hx-tAvg" class="num">–</b><span id="hx-tAvgL">평균 RPM</span></div>
+</div>
+<div class="dots">
+<span class="dot" id="hx-dBody"><i></i>몸</span>
+<span class="dot" id="hx-dHoop"><i></i>후프</span>
+<span class="dot" id="hx-dBeat"><i></i>박자</span>
 </div>
 </div>
 </div>
@@ -198,7 +202,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div class="grp">
 <div class="ro"><div><b>후프 색</b><small>화면 속 후프를 탭해서 지정</small></div><button class="btn" id="hx-bPick2"><span class="sws" id="hx-sw2"></span>다시 지정</button></div>
 <div class="ro col"><div class="tp"><b>색 허용 범위</b><output id="hx-oTol"></output></div><input type="range" id="hx-sTol" min="10" max="45"><small>후프를 자주 놓치면 높이고, 다른 물체가 잡히면 낮추세요</small></div>
-<div class="ro"><div><b>AI 몸 추적</b><small>관절 위치로 허리 주변만 분석</small><small class="st" id="hx-poseSt"></small><button class="btn" id="hx-bPoseRetry" style="margin-top:8px" hidden>다시 시도</button></div><input type="checkbox" class="tsw" id="hx-cPose"></div>
+<div class="ro"><div><b>AI 몸 추적</b><small>훌라후프에서 허리 주변만 분석 (다른 운동은 항상 사용)</small><small class="st" id="hx-poseSt"></small><button class="btn" id="hx-bPoseRetry" style="margin-top:8px" hidden>다시 시도</button></div><input type="checkbox" class="tsw" id="hx-cPose"></div>
 <div class="ro"><div><b>박자 필터</b><small>평소 박자보다 지나치게 빠른 신호 제외</small></div><input type="checkbox" class="tsw" id="hx-cRhy"></div>
 </div>
 <div class="gt">세션</div>
@@ -250,6 +254,27 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div id="hx-resBody"></div>
 </div>
 
+<style>
+.exr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;min-height:70px}
+.exr+.exr{border-top:1px solid var(--line)}
+.exi{width:46px;height:46px;border-radius:13px;background:var(--s3);display:grid;place-items:center;color:var(--ac);flex:none}
+.exi svg.i{width:26px;height:26px}
+.exr.on .exi{background:var(--ac);color:#000}
+.exr b{display:block;font-size:16px;font-weight:700}
+.exr small{display:block;color:var(--tx2);font-size:12.5px}
+.exr .bst{margin-left:auto;text-align:right;font-size:11.5px;color:var(--tx2);flex:none}
+.exr .bst b{font-size:19px;color:var(--tx)}
+.tiles4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile .tn{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);font-weight:600;margin-bottom:2px}
+.tile .tn svg.i{width:16px;height:16px;color:var(--ac)}
+.it .d .x2{color:var(--ac);font-weight:700;margin-right:6px}
+</style>
+<div class="sheet" id="hx-shEx" role="dialog" aria-label="운동 선택">
+<div class="grab"></div>
+<div class="sh"><div><h2>운동 선택</h2><p>폰을 세워 두고 전신이 화면에 들어오게 해 주세요</p></div><button class="x" data-close aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="grp" id="hx-exList"></div>
+</div>
+
 <div class="sheet" id="hx-shHist" role="dialog" aria-label="기록">
 <div class="grab"></div>
 <div class="sh"><h2>기록</h2><button class="x" data-close aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -268,12 +293,22 @@ let hist=LS.get('hoop.hist.v2',[]);
 const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER;
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const AC='#c8ff2e';
+const EX={
+  hoop:{name:'훌라후프',unit:'회전',rate:'rpm',rateL:'RPM',gap:200,tip:'정면 · 머리부터 발끝까지',icon:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v8M9 21l3-6 3 6"/><ellipse cx="12" cy="12" rx="8.5" ry="2.6"/>'},
+  rope:{name:'줄넘기',unit:'회',rate:'회/분',rateL:'회/분',gap:170,tip:'정면 · 발끝까지 보이게',icon:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M9.5 20.5 12 14l2.5 6.5M8.5 10h7"/><path d="M5 8c0 9.5 3 13 7 13s7-3.5 7-13"/>'},
+  jack:{name:'팔벌려뛰기',unit:'회',rate:'회/분',rateL:'회/분',gap:350,tip:'정면 · 손끝부터 발끝까지',icon:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M4.5 3.5 12 9l7.5-5.5M6.5 21l5.5-7 5.5 7"/>'},
+  squat:{name:'스쿼트',unit:'회',rate:'회/분',rateL:'회/분',gap:600,tip:'정면이나 옆 · 머리부터 발끝까지',icon:'<circle cx="9" cy="4.5" r="2"/><path d="M9 7l1.5 6H16M10.5 13 7.5 17v4M16 13l-.5 8M5.5 10H14"/>'}
+};
+let ex=EX[S.ex]?S.ex:'hoop';
+const poseOn=()=>ex!=='hoop'||S.pose;
+const exOf=r=>EX[r.ex]?r.ex:'hoop';
+const ico=k=>`<svg class="i" viewBox="0 0 24 24">${EX[k].icon}</svg>`;
 
 const v=$('hx-v'),ov=$('hx-ov'),oc=ov.getContext('2d'),dbg=$('hx-dbg'),dc=dbg.getContext('2d');
 const pc=document.createElement('canvas'),px=pc.getContext('2d',{willReadFrequently:true});
 let mode=null,stream=null,facing='environment',url=null,mirror=false,picking=false,lastT=-1;
 let bg=null,mean=null,sS=0,hiE=0,loE=0,st=0,lastDet=-1e9,lastValid=-1e9,lastProc=0,ivs=[],cen=null,band=null,sig=[];
-let pose=null,poseState='off',poseN=0,lm=null,lmT=-1e9;
+let pose=null,poseState='off',poseN=0,lm=null,lmT=-1e9,poseValid=false,sqBase=0,ropeMean=null;
 let sess=null,phase='idle',cdTimer=null,ac=null,wake=null,coachT=null;
 const now=()=>mode==='file'?v.currentTime*1000:performance.now();
 
@@ -330,7 +365,7 @@ async function getModel(){
   throw new Error('모델 다운로드 실패 ('+err+')');
 }
 async function initPose(){
-  if(pose||poseState==='loading'||!S.pose)return;
+  if(pose||poseState==='loading'||!poseOn())return;
   poseState='loading';poseErr='';poseTries++;poseUI();
   let buf;
   try{buf=await getModel();}catch(e){poseState='fail';poseErr=e.message;poseUI();retryLater();return;}
@@ -349,7 +384,7 @@ async function initPose(){
   }
   poseState='fail';poseErr=errs.join(' / ');console.warn(errs);poseUI();retryLater();
 }
-function retryLater(){if(poseTries<3)setTimeout(()=>{if(poseState==='fail'&&S.pose&&mode){poseState='off';initPose();}},6000);}
+function retryLater(){if(poseTries<3)setTimeout(()=>{if(poseState==='fail'&&poseOn()&&mode){poseState='off';initPose();}},6000);}
 function poseUI(){
   const e=$('hx-poseSt');if(!e)return;
   e.textContent=!S.pose?'꺼짐':poseState==='loading'?'불러오는 중 · 처음엔 10초 정도 걸려요':poseState==='on'?'작동 중 · '+poseInfo:poseState==='fail'?'실패 · '+poseErr:'대기 중';
@@ -363,8 +398,10 @@ function ready(){
   $('hx-home').hidden=true;$('hx-hud').hidden=false;$('hx-dock').hidden=false;
   $('hx-bFlip').style.visibility=mode==='cam'?'visible':'hidden';
   resetDet();initPose();setGo();
-  if(!tgt){setPick(true);}
-  else coach('준비 완료 · 후프 색이 바뀌었다면 ‘후프 색’에서 다시 지정하세요',3500);
+  applyEx();
+  if(ex==='hoop'&&!tgt){setPick(true);}
+  else if(ex==='hoop')coach('준비 완료 · 후프 색이 바뀌었다면 ‘후프 색’에서 다시 지정하세요',3500);
+  else coach(EX[ex].name+' · 폰은 '+EX[ex].tip,3500);
 }
 async function startCam(){
   stopSrc();$('hx-err').textContent='';
@@ -404,7 +441,40 @@ $('hx-bPick').addEventListener('click',()=>{if(phase==='wait'||phase==='on')retu
 $('hx-bPick2').addEventListener('click',()=>{closeSheets();if(mode)setPick(true);});
 
 /* ---------- 회전 감지: 후프 무게중심의 좌우 진동 1주기 = 1회전 ---------- */
-function resetDet(){bg=null;mean=null;sS=0;hiE=0;loE=0;st=0;lastDet=-1e9;ivs=[];sig=[];cen=null;}
+function resetDet(){bg=null;mean=null;sS=0;hiE=0;loE=0;st=0;lastDet=-1e9;ivs=[];sig=[];cen=null;sqBase=0;ropeMean=null;poseValid=false;}
+/* ---------- 몸 동작 감지 (줄넘기·팔벌려뛰기·스쿼트) ---------- */
+function poseStep(){
+  const t=now(),dt=clamp(t-lastProc,1,250);lastProc=t;
+  if(!lm||performance.now()-lmT>500){poseValid=false;pushSig(null,0,0);if(t-lastValid>700)st=0;return;}
+  const P=i=>lm[i],ok=(...a)=>a.every(i=>lm[i].vis>.5);
+  const msx=(P(11).x+P(12).x)/2,msy=(P(11).y+P(12).y)/2,mhx=(P(23).x+P(24).x)/2,mhy=(P(23).y+P(24).y)/2;
+  const L=Math.max(.04,Math.hypot(msx-mhx,msy-mhy));
+  let ev=0;
+  if(ex==='jack'){
+    if(!ok(11,12,15,16)){poseValid=false;pushSig(null,0,0);return;}
+    const aL=(P(11).y-P(15).y)/L,aR=(P(12).y-P(16).y)/L,lo=Math.min(aL,aR),hi=Math.max(aL,aR);
+    if(lo>.3){if(st===-1)ev=cross(t);st=1;}else if(hi<-.25)st=-1;
+    pushSig((lo+hi)/2-.02,.28,ev);
+  }else if(ex==='squat'){
+    if(!ok(23,24,25,26)){poseValid=false;pushSig(null,0,0);return;}
+    const d=((P(25).y+P(26).y)/2-mhy)/L;
+    sqBase=Math.max(d,sqBase*Math.exp(-dt/9000));
+    const r=d/Math.max(.15,sqBase);
+    if(r>.85){if(st===-1)ev=cross(t);st=1;}else if(r<.62)st=-1;
+    pushSig(r-.735,.115,ev);
+  }else{
+    if(!ok(23,24)){poseValid=false;pushSig(null,0,0);return;}
+    const y=mhy/L;
+    if(ropeMean===null)ropeMean=y;
+    ropeMean+=(y-ropeMean)*(1-Math.exp(-dt/450));
+    sS=sS*.3+(ropeMean-y)*.7;
+    const dk=Math.exp(-dt/2000);hiE=Math.max(sS,hiE*dk);loE=Math.min(sS,loE*dk);
+    const th=Math.max(.03,(hiE-loE)*.22);
+    if(sS>th){if(st===-1)ev=cross(t);st=1;}else if(sS<-th)st=-1;
+    pushSig(sS,th,ev);
+  }
+  poseValid=true;lastValid=t;
+}
 function frame(){
   if(v.readyState<2||!v.videoWidth)return;
   if(mode==='file'){if(v.currentTime===lastT)return;lastT=v.currentTime;}
@@ -412,10 +482,11 @@ function frame(){
   if(pc.width!==W||pc.height!==H){pc.width=W;pc.height=H;}
   if(!bg||bg.length!==N)bg=new Uint8Array(N);
   px.drawImage(v,0,0,W,H);
-  if(pose&&S.pose&&(++poseN&1)){
+  if(pose&&poseOn()&&(ex!=='hoop'||(++poseN&1))){
     try{const r=pose.detectForVideo(v,performance.now()),L=r.landmarks&&r.landmarks[0];
       if(L){lm=lm?lm.map((p,i)=>({x:p.x+(L[i].x-p.x)*.6,y:p.y+(L[i].y-p.y)*.6,vis:L[i].visibility})):L.map(p=>({x:p.x,y:p.y,vis:p.visibility}));lmT=performance.now();}}catch(e){}
   }
+  if(ex!=='hoop'){poseStep();return;}
   let x0=0,x1=1,y0=.1,y1=.95;
   if(S.pose&&lm&&performance.now()-lmT<800){
     const hx=(lm[23].x+lm[24].x)/2,hy=(lm[23].y+lm[24].y)/2,sw=Math.abs(lm[11].x-lm[12].x),sy=Math.min(lm[11].y,lm[12].y),ky=Math.max(lm[25].y,lm[26].y);
@@ -447,12 +518,12 @@ function frame(){
 function pushSig(s,th,ev){if(!S.dbg)return;sig.push({s,th,ev});if(sig.length>220)sig.shift();}
 function cross(t){
   const iv=t-lastDet;
-  if(iv<200)return 0;
+  if(iv<EX[ex].gap)return 0;
   if(S.rhy&&ivs.length>=3&&iv<med(ivs)*.55)return -1;
   lastDet=t;
   if(iv<2500){ivs.push(iv);if(ivs.length>8)ivs.shift();}
   if(phase==='wait'||phase==='on'){
-    if(S.pose&&poseState==='on'&&performance.now()-lmT>1500)return -1;
+    if(poseOn()&&poseState==='on'&&performance.now()-lmT>1500)return -1;
     onCount(t);
   }
   return 1;
@@ -474,7 +545,8 @@ $('hx-go').addEventListener('click',()=>{
   tone(1,1,.001,.0001);
   if(phase==='cd'){cancelSess();coachOff();return;}
   if(phase==='wait'||phase==='on'){finish();return;}
-  if(!tgt){setPick(true);return;}
+  if(ex==='hoop'&&!tgt){setPick(true);return;}
+  if(ex!=='hoop'&&poseState==='fail')coach('AI 몸 추적을 불러오지 못했어요 · 설정에서 다시 시도해 주세요',3500);
   setPick(false);
   if(mode==='file'&&v.ended)v.currentTime=0;
   if(mode==='file'||!S.cd){beginSess();return;}
@@ -503,10 +575,10 @@ function finish(){
   const avg=dur>0?(s.count-1)/dur*60:0;
   let steady=0;if(s.ivs.length>=3){const m=s.ivs.reduce((a,b)=>a+b,0)/s.ivs.length,sd=Math.sqrt(s.ivs.reduce((a,b)=>a+(b-m)**2,0)/s.ivs.length);steady=clamp(Math.round(100*(1-sd/m)),0,100);}
   let ser=s.series;if(ser.length>240){const k=ser.length/240;ser=Array.from({length:240},(_,i)=>ser[Math.floor(i*k)]);}
-  const prevBest=hist.reduce((m,r)=>Math.max(m,r.count),0);
-  const rec={id:Date.now(),ts:Date.now(),count:s.count,dur:+dur.toFixed(1),avg:Math.round(avg),max:Math.round(s.max),steady,series:ser};
+  const prevBest=hist.filter(r=>exOf(r)===ex).reduce((m,r)=>Math.max(m,r.count),0);
+  const rec={id:Date.now(),ts:Date.now(),ex,count:s.count,dur:+dur.toFixed(1),avg:Math.round(avg),max:Math.round(s.max),steady,series:ser};
   hist.unshift(rec);hist=hist.slice(0,300);LS.set('hoop.hist.v2',hist);
-  const nb=hist.length>1&&rec.count>prevBest;
+  const nb=prevBest>0&&rec.count>prevBest;
   showResult(rec,nb,false);sEnd();
 }
 
@@ -516,35 +588,37 @@ function dot(id,cls,txt){const e=$(id);e.className='dot '+cls;e.lastChild.textCo
 let hudN=0;
 function hud(){
   const t=now(),s=sess,ph=$('hx-ph');
-  ph.textContent=phase==='on'?'회전':phase==='wait'?'첫 회전 대기 중':phase==='cd'?'준비':picking?'후프 색 지정':'대기';
+  ph.textContent=phase==='on'?EX[ex].unit:phase==='wait'?(ex==='hoop'?'첫 회전 대기 중':'첫 동작 대기 중'):phase==='cd'?'준비':picking?'후프 색 지정':'대기';
   ph.classList.toggle('live',phase==='on');
   if(s&&phase==='on'){
     $('hx-tTime').textContent=mmss((t-s.t0)/1000);
     const idle=t-s.tLast,mi=s.ivs.length?med(s.ivs.slice(-5)):0;
     $('hx-tCur').textContent=s.cur&&idle<Math.max(1500,mi*2.2)?Math.round(s.cur):'–';
     const dur=(s.tLast-s.t0)/1000;$('hx-tAvg').textContent=dur>0?Math.round((s.count-1)/dur*60):'–';
-    if(S.auto&&idle>S.autoSec*1000)finish();
+    if(S.auto&&idle>Math.max(S.autoSec*1000,mi*2.5))finish();
   }else if(!s){if(phase!=='cd'){$('hx-tTime').textContent='0:00';$('hx-tCur').textContent='–';$('hx-tAvg').textContent='–';if(phase==='idle'&&!$('hx-shRes').classList.contains('on'))$('hx-count').textContent='0';}}
   if(++hudN%10)return;
   const seen=lm&&performance.now()-lmT<800;
-  if(!S.pose)dot('dBody','','몸 추적 꺼짐');else if(poseState==='loading')dot('dBody','warn','몸 추적 준비');else if(poseState==='fail')dot('dBody','bad','몸 추적 실패');else dot('dBody',seen?'ok':'bad',seen?'몸 인식':'몸 미인식');
-  if(!tgt)dot('dHoop','bad','후프 색 필요');else dot('dHoop',cen?'ok':'warn',cen?'후프 인식':'후프 탐색');
+  if(!poseOn())dot('dBody','','몸 추적 꺼짐');else if(poseState==='loading')dot('dBody','warn','몸 추적 준비');else if(poseState==='fail')dot('dBody','bad','몸 추적 실패');else dot('dBody',seen?'ok':'bad',seen?'몸 인식':'몸 미인식');
+  if(ex!=='hoop')dot('dHoop',poseValid?'ok':'warn',poseValid?'동작 인식':'전신을 비춰 주세요');else if(!tgt)dot('dHoop','bad','후프 색 필요');else dot('dHoop',cen?'ok':'warn',cen?'후프 인식':'후프 탐색');
   if(!S.rhy)dot('dBeat','','박자 필터 꺼짐');else if(ivs.length<3)dot('dBeat','warn','박자 학습');else dot('dBeat','ok',(med(ivs)/1000).toFixed(2)+'초/회');
 }
 
 /* ---------- 오버레이 ---------- */
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
 const JOINTS=[0,11,12,13,14,15,16,23,24,25,26,27,28];
+const KEYJ={jack:[15,16],squat:[25,26],rope:[23,24]};
 function draw(){
   const dp=devicePixelRatio||1,cw=Math.round(ov.clientWidth*dp),ch=Math.round(ov.clientHeight*dp);
   if(ov.width!==cw||ov.height!==ch){ov.width=cw;ov.height=ch;}
   oc.setTransform(dp,0,0,dp,0,0);oc.clearRect(0,0,ov.clientWidth,ov.clientHeight);
   if(mode&&v.videoWidth){
     const f=fit();
-    if(S.pose&&lm&&performance.now()-lmT<800){
+    if(poseOn()&&lm&&performance.now()-lmT<800){
       oc.lineCap='round';oc.lineWidth=2.5;oc.strokeStyle='rgba(255,255,255,.7)';
       BONES.forEach(([a,b])=>{if(lm[a].vis<.3||lm[b].vis<.3)return;const p=toScr(lm[a].x,lm[a].y,f),q=toScr(lm[b].x,lm[b].y,f);oc.beginPath();oc.moveTo(p[0],p[1]);oc.lineTo(q[0],q[1]);oc.stroke();});
       JOINTS.forEach(i=>{if(lm[i].vis<.3)return;const p=toScr(lm[i].x,lm[i].y,f);oc.beginPath();oc.arc(p[0],p[1],i?4:6,0,7);oc.fillStyle=AC;oc.fill();oc.lineWidth=1.5;oc.strokeStyle='#000';oc.stroke();});
+      const on=sess&&sess.tLast&&now()-sess.tLast<160;(KEYJ[ex]||[]).forEach(i=>{if(lm[i].vis<.3)return;const p=toScr(lm[i].x,lm[i].y,f);oc.beginPath();oc.arc(p[0],p[1],on?13:9,0,7);oc.lineWidth=on?3:2;oc.strokeStyle=AC;oc.stroke();});
     }
     if(band&&tgt&&!picking&&S.pose&&lm&&performance.now()-lmT<800){
       const a=toScr(band.x0,band.y0,f),b=toScr(band.x1,band.y1,f),rx=Math.min(a[0],b[0]),rw=Math.abs(b[0]-a[0]),rh=b[1]-a[1],k=16;
@@ -581,7 +655,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 const openSet=()=>{poseUI();openSheet('shSet');};
 $('hx-bSet').addEventListener('click',openSet);$('hx-bSetHome').addEventListener('click',openSet);
 $('hx-bHist').addEventListener('click',()=>{renderHist();openSheet('shHist');});
-$('hx-bCam').addEventListener('click',()=>{tone(1,1,.001,.0001);startCam();});
+$('hx-bCam').addEventListener('click',()=>{tone(1,1,.001,.0001);exThen=()=>startCam();renderExList();openSheet('shEx');});
 $('hx-bFlip').addEventListener('click',()=>{if(phase!=='idle')return;facing=facing==='environment'?'user':'environment';startCam();});
 $('hx-bHome').addEventListener('click',goHome);$('hx-bClose').addEventListener('click',goHome);
 ['fHome','fSet'].forEach(id=>$(id).addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value='';}));
@@ -618,15 +692,17 @@ function spark(ser){if(!ser||ser.length<2)return '';const ys=ser.map(p=>p[1]),lo
 function showResult(r,nb,fromHist){
   $('hx-resH').textContent=fromHist?'세션 상세':'운동 완료';$('hx-resD').textContent=fmtD(r.ts);
   const W=Math.max(260,Math.min(588,($('hx-shRes').clientWidth||360)-32));
-  $('hx-resBody').innerHTML=`<div class="rh">${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">회전</div></div>
-  <div class="kg"><div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> rpm</small></b><span>평균 속도</span></div>
-  <div><b class="num">${r.max||'–'}<small style="font-size:13px;color:#9a9aa1"> rpm</small></b><span>최고 속도</span></div><div><b class="num">${r.steady?r.steady+'%':'–'}</b><span>리듬 안정성</span></div></div>
-  <div class="cc"><div class="ch" style="margin:0 2px 6px"><h3 style="margin:0">속도 변화</h3>${r.avg?`<span>┈ 평균 ${r.avg} rpm</span>`:''}</div>${chart(r.series,r.avg,W)}</div>
+  $('hx-resBody').innerHTML=`<div class="rh">${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${EX[exOf(r)].name} · ${EX[exOf(r)].unit}</div></div>
+  <div class="kg"><div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>평균 속도</span></div>
+  <div><b class="num">${r.max||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>최고 속도</span></div><div><b class="num">${r.steady?r.steady+'%':'–'}</b><span>리듬 안정성</span></div></div>
+  <div class="cc"><div class="ch" style="margin:0 2px 6px"><h3 style="margin:0">속도 변화</h3>${r.avg?`<span>┈ 평균 ${r.avg} ${EX[exOf(r)].rate}</span>`:''}</div>${chart(r.series,r.avg,W)}</div>
   <div class="acts">${fromHist?`<button class="danger" id="hx-rDel">기록 삭제</button><button id="hx-rBack">목록으로</button>`:`<button id="hx-rHist">기록 보기</button><button class="a" id="hx-rDone">완료</button>`}</div>`;
   openSheet('shRes');
   if(fromHist){$('hx-rDel').onclick=()=>{hist=hist.filter(x=>x.id!==r.id);LS.set('hoop.hist.v2',hist);renderHist();openSheet('shHist');};$('hx-rBack').onclick=()=>{renderHist();openSheet('shHist');};}
   else{$('hx-rDone').onclick=()=>{closeSheets();$('hx-count').textContent='0';};$('hx-rHist').onclick=()=>{renderHist();openSheet('shHist');};}
 }
+function bests(){const b={};for(const k in EX)b[k]=hist.filter(r=>exOf(r)===k).reduce((m,r)=>Math.max(m,r.count),0);return b;}
+function exTiles(){const b=bests();return `<div class="tiles tiles4">${Object.keys(EX).map(k=>`<div class="tile"><span class="tn">${ico(k)}${EX[k].name}</span><b class="num">${b[k]||'–'}</b><span>최고 기록</span></div>`).join('')}</div>`;}
 function stats(){
   const best=hist.reduce((m,r)=>Math.max(m,r.count),0),bestR=hist.reduce((m,r)=>Math.max(m,r.avg||0),0),tk=dayKey(Date.now());
   const td=hist.filter(r=>dayKey(r.ts)===tk);
@@ -635,28 +711,43 @@ function stats(){
 }
 function weekHTML(w){const mx=Math.max(1,...w.map(x=>x.sum));
   return `<div class="week">${w.map(x=>`<div class="wk${x.td?' td':''}"><b class="num">${x.sum||''}</b><i style="height:${Math.max(3,x.sum/mx*78)}px"></i><em>${x.td?'오늘':DOW[x.d.getDay()]}</em></div>`).join('')}</div>`;}
-function listHTML(arr,best,off=0){return arr.map((r,i)=>`<button class="it" data-i="${i+off}"><span class="d">${fmtD(r.ts)}${r.count===best?'<em>BEST</em>':''}</span><span class="c num">${r.count}<small>회</small></span><span class="m">${durShort(r.dur)} · 평균 ${r.avg||'–'} rpm · 최고 ${r.max||'–'} rpm</span>${spark(r.series)}</button>`).join('');}
+function listHTML(arr,_b,off=0){const b=bests();return arr.map((r,i)=>{const e=EX[exOf(r)];return `<button class="it" data-i="${i+off}"><span class="d"><span class="x2">${e.name}</span>${fmtD(r.ts)}${r.count===b[exOf(r)]?'<em>BEST</em>':''}</span><span class="c num">${r.count}<small>${e.unit}</small></span><span class="m">${durShort(r.dur)} · 평균 ${r.avg||'–'} ${e.rate} · 최고 ${r.max||'–'}</span>${spark(r.series)}</button>`;}).join('');}
 function bindList(root){root.querySelectorAll('.it').forEach(b=>b.onclick=()=>showResult(hist[+b.dataset.i],false,true));}
 function renderHist(){
   const s=stats();
-  $('hx-histBody').innerHTML=`<div class="tiles" style="margin-top:4px"><div class="tile"><b class="num">${s.best}</b><span>최고 기록</span></div><div class="tile"><b class="num">${s.tdSum}</b><span>오늘 합계</span></div><div class="tile"><b class="num">${s.bestR||'–'}</b><span>최고 평균 rpm</span></div></div>
-  <div class="card" style="background:var(--s2);border:0"><div class="ch"><h3>최근 7일</h3><span>회전 수</span></div>${weekHTML(s.week)}</div>
+  $('hx-histBody').innerHTML=exTiles()+`
+  <div class="card" style="background:var(--s2);border:0"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
   <div class="gt">전체 세션 · ${hist.length}</div>`+(hist.length?`<div class="grp">${listHTML(hist,s.best)}</div>`:'<p class="empty">아직 기록이 없어요</p>');
   bindList($('hx-histBody'));
 }
 function renderHome(){
   const s=stats();
-  $('hx-homeBody').innerHTML=`<div class="hero"><div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회전</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>
-  <div class="tiles"><div class="tile"><b class="num">${s.best||'–'}</b><span>최고 기록</span></div><div class="tile"><b class="num">${s.bestR||'–'}</b><span>최고 평균 rpm</span></div><div class="tile"><b class="num">${hist.length}</b><span>총 세션</span></div></div>
-  <div class="card"><div class="ch"><h3>최근 7일</h3><span>회전 수</span></div>${weekHTML(s.week)}</div>
+  $('hx-homeBody').innerHTML=`<div class="hero"><div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>
+  ${exTiles()}
+  <div class="card"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
   <div class="card" style="padding:6px 2px"><div class="ch" style="padding:10px 14px 0;margin-bottom:2px"><h3>최근 세션</h3>${hist.length>3?'<button id="hx-bAll">전체 보기</button>':''}</div>${hist.length?listHTML(hist.slice(0,3),s.best):'<p class="empty">기록이 여기에 쌓여요</p>'}</div>
   <p class="tip">휴대폰을 세워 두고 머리부터 발끝까지 화면에 담아 주세요</p>`;
   bindList($('hx-homeBody'));
   if($('hx-bAll'))$('hx-bAll').onclick=()=>{renderHist();openSheet('shHist');};
 }
 
+/* ---------- 운동 선택 ---------- */
+function applyEx(){
+  $('hx-exName').textContent=EX[ex].name;
+  $('hx-bPick').style.visibility=ex==='hoop'?'visible':'hidden';
+  $('hx-tCurL').textContent='현재 '+EX[ex].rateL;$('hx-tAvgL').textContent='평균 '+EX[ex].rateL;
+}
+function setEx(k){ex=k;S.ex=k;LS.set('hoop.set.v2',S);resetDet();setPick(false);applyEx();if(mode&&poseOn())initPose();}
+let exThen=null;
+function renderExList(){
+  const b=bests();
+  $('hx-exList').innerHTML=Object.keys(EX).map(k=>`<button class="exr${k===ex?' on':''}" data-k="${k}"><span class="exi">${ico(k)}</span><span><b>${EX[k].name}</b><small>${EX[k].tip}</small></span><span class="bst">최고<b class="num">${b[k]||'–'}</b></span></button>`).join('');
+  $('hx-exList').querySelectorAll('.exr').forEach(x=>x.onclick=()=>{setEx(x.dataset.k);closeSheets();if(exThen)exThen();});
+}
+$('hx-bCam').onclick=null;
+$('hx-bEx').addEventListener('click',()=>{if(phase!=='idle')return;exThen=()=>{if(ex==='hoop'&&!tgt)setPick(true);else coach(EX[ex].name+' · 폰은 '+EX[ex].tip,3000);};renderExList();openSheet('shEx');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess)keepAwake(true);});
-swatch();setGo();renderHome();
+swatch();setGo();applyEx();renderHome();
 }
 </script>
 </body>
