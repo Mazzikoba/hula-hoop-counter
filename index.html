@@ -1299,7 +1299,7 @@ const GD={
     bad:['허리를 크게 원으로 돌리기 → 후프가 금방 떨어져요','팔을 내리고 하기 → 팔에 걸려요'],
     cam:'폰을 정면 2~3m 앞, 허리 높이에 세워요. 시작 전에 화면 속 후프를 한 번 눌러 색을 알려 주세요.',
     easy:'처음엔 크고 조금 무거운 후프가 더 쉬워요.'},
-  rope:{view:'front',loop:'rope',cap:'손목으로 돌리고 발끝으로 낮게',
+  rope:{view:'front',loop:'rope',cap:'손목으로 돌리고 발끝으로 낮게',img:[1,2,3,4].map(i=>'img/dog/rope'+i+'.webp'),spin:1,ik:[{h:190},{h:170},{h:200,jump:1},{h:170}],
     steps:['줄을 발뒤꿈치 뒤에 두고, 팔꿈치는 옆구리에 붙여요','팔 전체가 아니라 손목으로 작게 줄을 돌려요','줄이 발밑에 올 때 발끝으로 살짝(3~5cm) 뛰어요','무릎을 살짝 굽혀 부드럽게 착지해요'],
     bad:['너무 높이 뛰기 → 금방 지쳐요','팔을 크게 휘두르기 → 줄이 흔들려요','발뒤꿈치로 쿵 착지하기'],
     cam:'폰을 정면 2~3m 앞에 세우고 발끝까지 보이게 해요.',
@@ -1371,7 +1371,7 @@ function gImgDraw(c,W,H,t){
   const lift=i=>K[i].jump&&i===f.b&&f.u>=1?Math.sin(Math.PI*f.hp)*H*.07:0;
   const L=lift(f.b);
   c.fillStyle=`rgba(0,0,0,${.42-L/H*2.2})`;c.beginPath();c.ellipse(W/2,y0+ih*.955,iw*(.27-L/H*.8),5,0,0,7);c.fill();
-  const one=(i,al,sc)=>{if(al<=0)return;const br=K[i].jump||GD[gKey].spin?1:1+.012*Math.sin(t/320),k=sc*br,w=iw*k,h=ih*k;
+  const one=(i,al,sc)=>{if(al<=0)return;const br=K[i].jump||GD[gKey].spin?1:1+.012*Math.sin(t/320),k=sc*br,w=iw*k*ims[i].naturalWidth/456,h=ih*k*ims[i].naturalHeight/462;
     c.globalAlpha=al;c.drawImage(ims[i],W/2-w/2,y0+ih-h-lift(i),w,h);c.globalAlpha=1;};
   if(f.u<1){const u=ease(f.u);one(f.b,1,.93+.07*u);}else one(f.b,1,1);
   return f;}
