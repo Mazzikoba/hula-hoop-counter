@@ -1324,7 +1324,8 @@ const GD={
     bad:['상체를 앞으로 숙이기','앞 무릎이 발끝보다 많이 나가기','조금만 내려가기'],
     cam:'폰을 옆에서 2~3m 떨어져 세우고 머리부터 발끝까지 보이게 해요.',
     easy:'처음엔 벽이나 의자를 한 손으로 잡고 해도 괜찮아요.'},
-  burpee:{view:'side',
+  burpee:{view:'side',img:[1,2,3,4,5].map(i=>'img/dog/burpee'+i+'.webp'),
+    ik:[{h:800,c:'서기'},{h:750,c:'쪼그려 앉아 손 짚기'},{h:950,c:'발 뒤로 · 몸 쭉 뻗어 버티기'},{h:750,c:'발 당겨 앉기'},{h:850,c:'팔 뻗으며 점프!',jump:1}],
     steps:['서서 시작해요','쪼그려 앉아 두 손을 발 앞 바닥에 짚어요','두 발을 뒤로 쭉 뻗어 엎드려 버텨요. 몸은 일자로','발을 다시 손 쪽으로 당겨 쪼그려 앉아요','일어나면서 두 팔을 위로 뻗고 점프! 여기까지가 1회예요'],
     bad:['엎드렸을 때 허리가 처지거나 엉덩이가 들리기','발을 덜 뻗기','점프 빼먹기'],
     cam:'폰을 옆에서 3m쯤 떨어져 낮게 세워요. 엎드렸을 때도 머리부터 발끝까지 보여야 해요.',
@@ -1355,7 +1356,21 @@ const GK={
   burpee:[{p:'b1',m:350,h:350,c:'서기'},{p:'b2',m:420,h:200,c:'쪼그려 앉아 손 짚기'},{p:'b3',m:330,h:550,c:'발 뒤로 · 몸 일자로 버티기'},{p:'b2',m:330,h:200,c:'발 당겨 앉기'},{p:'b5',m:300,h:260,c:'팔 뻗으며 점프!'}]
 };
 const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-let gRAF=0,gKey='hoop',gT0=0,gAfter=null;
+let gRAF=0,gKey='hoop',gT0=0,gAfter=null;const gImgs={};
+function gImgFrame(k,t){const K=GD[k].ik,X=110,tot=K.reduce((a,x)=>a+x.h+X,0);let r=t%tot;
+  for(let i=0;i<K.length;i++){const x=K[i],pi=(i+K.length-1)%K.length;if(r<X)return {a:pi,b:i,u:r/X,hp:0,cap:x.c,step:i+1,n:K.length};r-=X;
+    if(r<x.h)return {a:i,b:i,u:1,hp:r/x.h,cap:x.c,step:i+1,n:K.length};r-=x.h;}
+  return {a:0,b:0,u:1,hp:0,cap:K[0].c,step:1,n:K.length};}
+function gImgDraw(c,W,H,t){
+  const K=GD[gKey].ik,ims=gImgs[gKey],f=gImgFrame(gKey,t),ih=H*.97,iw=ih*456/462,x0=(W-iw)/2,y0=H-ih;
+  const lift=i=>K[i].jump&&i===f.b&&f.u>=1?Math.sin(Math.PI*f.hp)*H*.07:0;
+  const L=lift(f.b);
+  c.fillStyle=`rgba(0,0,0,${.42-L/H*2.2})`;c.beginPath();c.ellipse(W/2,y0+ih*.955,iw*(.27-L/H*.8),5,0,0,7);c.fill();
+  const one=(i,al,sc)=>{if(al<=0)return;const br=K[i].jump?1:1+.012*Math.sin(t/320),k=sc*br,w=iw*k,h=ih*k;
+    c.globalAlpha=al;c.drawImage(ims[i],W/2-w/2,y0+ih-h-lift(i),w,h);c.globalAlpha=1;};
+  if(f.u<1){const u=ease(f.u);one(f.b,1,.93+.07*u);}else one(f.b,1,1);
+  return f;}
+
 function gFrame(k,t){
   const g=GD[k];
   if(g.loop==='hoop'){const th=t/700*Math.PI*2,sw=2.6*Math.cos(th);
@@ -1374,6 +1389,9 @@ function gDraw(ts){
   const cv=$('hx-gCv'),dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
   if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  if(GD[gKey].img&&gImgs[gKey]&&gImgs[gKey].every(im=>im.complete&&im.naturalWidth)){
+    const f=gImgDraw(c,W,H,ts-gT0),cap=$('hx-gCap'),txt=`<b>${f.step}</b>`+esc(f.cap);if(cap.dataset.t!==txt){cap.dataset.t=txt;cap.innerHTML=txt;}
+    gRAF=requestAnimationFrame(gDraw);return;}
   const sc=Math.min(W/130,H/146),ox=(W-120*sc)/2,oy=(H-142*sc)/2+16*sc;
   c.save();c.translate(ox,oy);c.scale(sc,sc);c.lineCap='round';c.lineJoin='round';
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.2;c.beginPath();c.moveTo(-6,124.5);c.lineTo(126,124.5);c.stroke();
@@ -1422,6 +1440,7 @@ function gDraw(ts){
 }
 function openGuide(k,after){
   gKey=k;gAfter=after||null;const g=GD[k],e=EX[k];
+  if(g.img&&!gImgs[k])gImgs[k]=g.img.map(u=>{const im=new Image();im.decoding='async';im.src=u;return im;});
   $('hx-gH').textContent=e.name;
   $('hx-gBody').innerHTML=`<div class="gs"><h4>이렇게 하세요</h4><ol class="gl">${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
   <div class="gs"><h4>이건 피하세요</h4><ul class="gx">${g.bad.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
