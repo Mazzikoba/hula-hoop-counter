@@ -58,7 +58,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .row3 div+div{border-left:1px solid rgba(255,255,255,.14)}
 .row3 b{display:block;font-size:24px;font-weight:700;line-height:1.15}
 .row3 span{font-size:11px;font-weight:600;color:rgba(255,255,255,.78);letter-spacing:.04em}
-.coach{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 128px);transform:translate(-50%,8px);opacity:0;display:flex;align-items:center;gap:10px;background:rgba(28,28,31,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100% - 32px);pointer-events:none;transition:.22s}
+.coach{z-index:50;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 128px);transform:translate(-50%,8px);opacity:0;display:flex;align-items:center;gap:10px;background:rgba(28,28,31,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100% - 32px);pointer-events:none;transition:.22s}
 .coach::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac);flex:none}
 .coach.on{opacity:1;transform:translate(-50%,0)}
 .cd{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);pointer-events:none}
@@ -80,7 +80,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div class="top">
 <button class="cb" id="hx-bClose" aria-label="처음 화면"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <button class="exb" id="hx-bEx" aria-label="운동 바꾸기"><span id="hx-exName">훌라후프</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
-<span style="width:40px"></span>
+<button class="cb who2" id="hx-bWho" aria-label="사용자 바꾸기"></button>
 </div>
 <div class="metric">
 <div class="ph" id="hx-ph">대기</div>
@@ -295,6 +295,45 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div class="grp" id="hx-exList"></div>
 </div>
 
+<style>
+.av{border-radius:50%;display:inline-grid;place-items:center;font-weight:800;color:#000;flex:none;line-height:1}
+.av.plus{width:44px;height:44px;background:var(--s3);color:var(--tx);font-size:22px}
+.who{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 10px 0 6px;border-radius:21px;background:var(--s1);border:1px solid var(--line);margin-top:18px;font-size:15px;font-weight:700}
+.who svg.i{width:18px;height:18px;color:var(--tx2)}
+.who2{padding:0;overflow:hidden;background:none}
+.wr{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:66px}
+.wr+.wr{border-top:1px solid var(--line)}
+.wp{display:flex;align-items:center;gap:12px;flex:1;text-align:left;min-height:46px}
+.wp b{display:block;font-size:16px;font-weight:700}.wp small{display:block;font-size:12.5px;color:var(--tx2)}
+.wr.on .wp b{color:var(--ac)}
+.ck{color:var(--ac);margin-left:auto}
+.ed{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--tx2)}
+.ed svg.i{width:18px;height:18px}
+.wr.edit input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font:inherit;font-size:16px;padding:0 12px}
+.wr.add{width:100%;text-align:left;font-size:15px}
+.btn.dz{background:rgba(255,69,58,.18);color:var(--red)}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 10px;scrollbar-width:none}
+.seg button{flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--s2);font-size:13px;font-weight:600;color:var(--tx2)}
+.seg button.on{background:var(--ac);color:#000}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line)}
+.rank li:first-child{border-top:0}
+.rank .rn{width:22px;text-align:center;font-weight:800;color:var(--tx2)}
+.rank li:first-child .rn{color:var(--ac)}
+.rank .nm{flex:1;font-weight:600}
+.rank li.me .nm{color:var(--ac)}
+.rank b{font-size:20px;font-weight:800}.rank b small{font-size:12px;color:var(--tx2);margin-left:2px;font-weight:600}
+.invite{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.invite h3{margin:0;font-size:15px}.invite p{margin:2px 0 0;font-size:12.5px;color:var(--tx2)}
+.rk{margin-top:8px;font-size:13px;color:var(--tx2);font-weight:600}
+.rk .pb{margin:0 6px 0 0}
+</style>
+<div class="sheet" id="hx-shWho" role="dialog" aria-label="사용자">
+<div class="grab"></div>
+<div class="sh"><div><h2>누가 운동하나요?</h2><p>누르면 바로 바뀌고, 기록은 사람마다 따로 저장돼요</p></div><button class="x" data-close aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="grp" id="hx-whoList"></div>
+</div>
+
 <div class="sheet" id="hx-shHist" role="dialog" aria-label="기록">
 <div class="grab"></div>
 <div class="sh"><h2>기록</h2><button class="x" data-close aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -310,6 +349,15 @@ const LS={get(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;
 const S=Object.assign({tol:22,pose:true,rhy:true,auto:true,autoSec:3,cd:true,snd:true,dbg:false},LS.get('hoop.set.v2',{}));
 let tgt=LS.get('hoop.color.v2',null);
 let hist=LS.get('hoop.hist.v2',[]);
+const PCOL=['#c8ff2e','#5ac8fa','#ff9f0a','#ff6482','#bf5af2','#30d158','#ffd60a','#64d2ff'];
+let profs=LS.get('hoop.prof.v1',null);if(!Array.isArray(profs)||!profs.length){profs=[{id:'p1',name:'나',c:0}];LS.set('hoop.prof.v1',profs);}
+let pid=LS.get('hoop.pcur.v1',profs[0].id);if(!profs.some(p=>p.id===pid))pid=profs[0].id;
+const pidOf=r=>r.pid||'p1';
+const myHist=()=>hist.filter(r=>pidOf(r)===pid);
+const prof=id=>profs.find(p=>p.id===id)||profs[0];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avatar=(p,sz=28)=>`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.46)}px;background:${PCOL[p.c%PCOL.length]}">${esc([...p.name][0]||'?')}</span>`;
+function famBests(k){return profs.map(p=>({p,v:hist.filter(r=>pidOf(r)===p.id&&exOf(r)===k).reduce((m,r)=>Math.max(m,r.count),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);}
 const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER;
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const AC='#c8ff2e';
@@ -624,8 +672,8 @@ function finish(){
   const avg=dur>0?(s.count-1)/dur*60:0;
   let steady=0;if(s.ivs.length>=3){const m=s.ivs.reduce((a,b)=>a+b,0)/s.ivs.length,sd=Math.sqrt(s.ivs.reduce((a,b)=>a+(b-m)**2,0)/s.ivs.length);steady=clamp(Math.round(100*(1-sd/m)),0,100);}
   let ser=s.series;if(ser.length>240){const k=ser.length/240;ser=Array.from({length:240},(_,i)=>ser[Math.floor(i*k)]);}
-  const prevBest=hist.filter(r=>exOf(r)===ex).reduce((m,r)=>Math.max(m,r.count),0);
-  const rec={id:Date.now(),ts:Date.now(),ex,count:s.count,dur:+dur.toFixed(1),avg:Math.round(avg),max:Math.round(s.max),steady,series:ser};
+  const prevBest=myHist().filter(r=>exOf(r)===ex).reduce((m,r)=>Math.max(m,r.count),0);
+  const rec={id:Date.now(),ts:Date.now(),ex,pid,count:s.count,dur:+dur.toFixed(1),avg:Math.round(avg),max:Math.round(s.max),steady,series:ser};
   hist.unshift(rec);hist=hist.slice(0,300);LS.set('hoop.hist.v2',hist);
   const nb=prevBest>0&&rec.count>prevBest;
   showResult(rec,nb,false);sEnd();
@@ -742,7 +790,7 @@ function spark(ser){if(!ser||ser.length<2)return '';const ys=ser.map(p=>p[1]),lo
 function showResult(r,nb,fromHist){
   $('hx-resH').textContent=fromHist?'세션 상세':'운동 완료';$('hx-resD').textContent=fmtD(r.ts);
   const W=Math.max(260,Math.min(588,($('hx-shRes').clientWidth||360)-32));
-  $('hx-resBody').innerHTML=`<div class="rh">${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${EX[exOf(r)].name} · ${EX[exOf(r)].unit}</div></div>
+  $('hx-resBody').innerHTML=`<div class="rh">${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${esc(prof(pidOf(r)).name)} · ${EX[exOf(r)].name} · ${EX[exOf(r)].unit}</div>${rankLine(r)}</div>
   <div class="kg"><div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>평균 속도</span></div>
   <div><b class="num">${r.max||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>최고 속도</span></div><div><b class="num">${r.steady?r.steady+'%':'–'}</b><span>리듬 안정성</span></div></div>
   <div class="cc"><div class="ch" style="margin:0 2px 6px"><h3 style="margin:0">속도 변화</h3>${r.avg?`<span>┈ 평균 ${r.avg} ${EX[exOf(r)].rate}</span>`:''}</div>${chart(r.series,r.avg,W)}</div>
@@ -751,37 +799,81 @@ function showResult(r,nb,fromHist){
   if(fromHist){$('hx-rDel').onclick=()=>{hist=hist.filter(x=>x.id!==r.id);LS.set('hoop.hist.v2',hist);renderHist();openSheet('shHist');};$('hx-rBack').onclick=()=>{renderHist();openSheet('shHist');};}
   else{$('hx-rDone').onclick=()=>{closeSheets();$('hx-count').textContent='0';};$('hx-rHist').onclick=()=>{renderHist();openSheet('shHist');};}
 }
-function bests(){const b={};for(const k in EX)b[k]=hist.filter(r=>exOf(r)===k).reduce((m,r)=>Math.max(m,r.count),0);return b;}
+function rankLine(r){
+  if(profs.length<2)return '';
+  const fb=famBests(exOf(r)),i=fb.findIndex(x=>x.p.id===pidOf(r));if(i<0)return '';
+  const mine=fb[i].v;
+  if(i===0)return `<div class="rk"><span class="pb">가족 1위</span>${fb[1]?` 2위 ${esc(fb[1].p.name)} ${fb[1].v}`:''}</div>`;
+  return `<div class="rk">가족 ${i+1}위 · 1위 ${esc(fb[0].p.name)} ${fb[0].v} · ${fb[0].v-mine+1}회 더 하면 1위</div>`;
+}
+let rankEx=null;
+function rankHTML(){
+  if(profs.length<2)return `<div class="card invite"><div><h3>가족과 기록 대결</h3><p>사람을 추가하면 종목별 랭킹이 생겨요</p></div><button class="btn a" id="hx-bInvite">사람 추가</button></div>`;
+  const k=rankEx||ex,fb=famBests(k);
+  return `<div class="card"><div class="ch"><h3>가족 랭킹</h3><span>최고 기록</span></div>
+  <div class="seg">${Object.keys(EX).map(x=>`<button data-k="${x}" class="${x===k?'on':''}">${EX[x].name}</button>`).join('')}</div>
+  ${fb.length?`<ol class="rank">${fb.map((x,i)=>`<li class="${x.p.id===pid?'me':''}"><span class="rn">${i+1}</span>${avatar(x.p,30)}<span class="nm">${esc(x.p.name)}</span><b class="num">${x.v}<small>${EX[k].unit}</small></b></li>`).join('')}</ol>`:`<p class="empty" style="padding:18px 0">아직 ${EX[k].name} 기록이 없어요</p>`}</div>`;
+}
+function bindRank(root){
+  root.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{rankEx=b.dataset.k;renderHome();});
+  const iv=root.querySelector('#hx-bInvite');if(iv)iv.onclick=()=>{renderWho(true);openSheet('shWho');};
+}
+function bests(){const b={},H=myHist();for(const k in EX)b[k]=H.filter(r=>exOf(r)===k).reduce((m,r)=>Math.max(m,r.count),0);return b;}
 function exTiles(){const b=bests();return `<div class="tiles tiles4">${Object.keys(EX).map(k=>`<div class="tile"><span class="tn">${ico(k)}${EX[k].name}</span><b class="num">${b[k]||'–'}</b><span>최고 기록</span></div>`).join('')}</div>`;}
 function stats(){
-  const best=hist.reduce((m,r)=>Math.max(m,r.count),0),bestR=hist.reduce((m,r)=>Math.max(m,r.avg||0),0),tk=dayKey(Date.now());
-  const td=hist.filter(r=>dayKey(r.ts)===tk);
-  const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dayKey(d);week.push({d,td:i===0,sum:hist.filter(r=>dayKey(r.ts)===k).reduce((a,r)=>a+r.count,0)});}
+  const H=myHist(),best=H.reduce((m,r)=>Math.max(m,r.count),0),bestR=H.reduce((m,r)=>Math.max(m,r.avg||0),0),tk=dayKey(Date.now());
+  const td=H.filter(r=>dayKey(r.ts)===tk);
+  const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dayKey(d);week.push({d,td:i===0,sum:H.filter(r=>dayKey(r.ts)===k).reduce((a,r)=>a+r.count,0)});}
   return {best,bestR,td,tdSum:td.reduce((a,r)=>a+r.count,0),tdDur:td.reduce((a,r)=>a+r.dur,0),week};
 }
 function weekHTML(w){const mx=Math.max(1,...w.map(x=>x.sum));
   return `<div class="week">${w.map(x=>`<div class="wk${x.td?' td':''}"><b class="num">${x.sum||''}</b><i style="height:${Math.max(3,x.sum/mx*78)}px"></i><em>${x.td?'오늘':DOW[x.d.getDay()]}</em></div>`).join('')}</div>`;}
-function listHTML(arr,_b,off=0){const b=bests();return arr.map((r,i)=>{const e=EX[exOf(r)];return `<button class="it" data-i="${i+off}"><span class="d"><span class="x2">${e.name}</span>${fmtS(r.ts)}${r.count===b[exOf(r)]?'<em>BEST</em>':''}</span><span class="c num">${r.count}<small>${e.unit}</small></span><span class="m">${durShort(r.dur)} · 평균 ${r.avg||'–'} ${e.rate} · 최고 ${r.max||'–'}</span>${spark(r.series)}</button>`;}).join('');}
-function bindList(root){root.querySelectorAll('.it').forEach(b=>b.onclick=()=>showResult(hist[+b.dataset.i],false,true));}
+function listHTML(arr,_b,off=0){const b=bests();return arr.map((r,i)=>{const e=EX[exOf(r)];return `<button class="it" data-id="${r.id}"><span class="d"><span class="x2">${e.name}</span>${fmtS(r.ts)}${r.count===b[exOf(r)]?'<em>BEST</em>':''}</span><span class="c num">${r.count}<small>${e.unit}</small></span><span class="m">${durShort(r.dur)} · 평균 ${r.avg||'–'} ${e.rate} · 최고 ${r.max||'–'}</span>${spark(r.series)}</button>`;}).join('');}
+function bindList(root){root.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const r=hist.find(x=>String(x.id)===b.dataset.id);if(r)showResult(r,false,true);});}
 function renderHist(){
   const s=stats();
   $('hx-histBody').innerHTML=exTiles()+`
   <div class="card" style="background:var(--s2);border:0"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
-  <div class="gt">전체 세션 · ${hist.length}</div>`+(hist.length?`<div class="grp">${listHTML(hist,s.best)}</div>`:'<p class="empty">아직 기록이 없어요</p>');
+  <div class="gt">${esc(prof(pid).name)}의 전체 세션 · ${myHist().length}</div>`+(myHist().length?`<div class="grp">${listHTML(myHist(),s.best)}</div>`:'<p class="empty">아직 기록이 없어요</p>');
   bindList($('hx-histBody'));
 }
 function renderHome(){
   const s=stats(),b=bests();
-  $('hx-homeBody').innerHTML=`<div class="hero"><div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>
+  $('hx-homeBody').innerHTML=`<button class="who" id="hx-bWhoHome">${avatar(prof(pid),30)}<span>${esc(prof(pid).name)}</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="hero"><div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>
   <div class="sect"><h3>운동</h3><span>눌러서 바로 시작</span></div>
   <div class="exg">${Object.keys(EX).map(k=>{const t=s.td.filter(r=>exOf(r)===k).reduce((a,r)=>a+r.count,0);return `<button class="exc" data-k="${k}" aria-label="${EX[k].name} 시작"><span class="ic">${ico(k)}</span><span class="go2"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><b>${EX[k].name}</b><span class="rec">최고 <em class="num">${b[k]||'–'}</em>${t?` · 오늘 <em class="num">${t}</em>`:''}</span></button>`;}).join('')}</div>
-  <div class="card" style="margin-top:22px"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
-  <div class="card" style="padding:6px 2px"><div class="ch" style="padding:10px 14px 0;margin-bottom:2px"><h3>최근 세션</h3>${hist.length>3?'<button id="hx-bAll">전체 보기</button>':''}</div>${hist.length?listHTML(hist.slice(0,3),s.best):'<p class="empty">기록이 여기에 쌓여요</p>'}</div>
+  <div style="margin-top:22px">${rankHTML()}</div>
+  <div class="card"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
+  <div class="card" style="padding:6px 2px"><div class="ch" style="padding:10px 14px 0;margin-bottom:2px"><h3>최근 세션</h3>${myHist().length>3?'<button id="hx-bAll">전체 보기</button>':''}</div>${myHist().length?listHTML(myHist().slice(0,3),s.best):'<p class="empty">기록이 여기에 쌓여요</p>'}</div>
   `;
-  bindList($('hx-homeBody'));
+  bindList($('hx-homeBody'));bindRank($('hx-homeBody'));
+  $('hx-bWhoHome').onclick=()=>{renderWho(false);openSheet('shWho');};
   $('hx-homeBody').querySelectorAll('.exc').forEach(c=>c.onclick=()=>{tone(1,1,.001,.0001);setEx(c.dataset.k);startCam();});
   if($('hx-bAll'))$('hx-bAll').onclick=()=>{renderHist();openSheet('shHist');};
 }
+
+/* ---------- 사용자 ---------- */
+let whoEdit=null,whoDel=null;
+function saveProfs(){LS.set('hoop.prof.v1',profs);LS.set('hoop.pcur.v1',pid);}
+function setWho(id){pid=id;saveProfs();applyWho();if(!mode)renderHome();}
+function applyWho(){const b=$('hx-bWho');if(b)b.innerHTML=avatar(prof(pid),34);}
+function renderWho(addOpen){
+  const L=$('hx-whoList');
+  L.innerHTML=profs.map(p=>{const n=hist.filter(r=>pidOf(r)===p.id).length;
+    if(whoEdit===p.id)return `<div class="wr edit"><span>${avatar(p,44)}</span><input id="hx-whoName" maxlength="10" value="${esc(p.name)}" aria-label="이름"><button class="btn a" data-save="${p.id}">저장</button>${profs.length>1?`<button class="btn ${whoDel===p.id?'dz':''}" data-del="${p.id}">${whoDel===p.id?`기록 ${n}개도 삭제`:'삭제'}</button>`:''}</div>`;
+    return `<div class="wr${p.id===pid?' on':''}"><button class="wp" data-pick="${p.id}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>기록 ${n}개</small></span>${p.id===pid?'<svg class="i ck" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':''}</button><button class="ed" data-edit="${p.id}" aria-label="${esc(p.name)} 편집"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`;}).join('')
+  +(profs.length<8?(addOpen?`<div class="wr edit"><span>${avatar({name:'+',c:profs.length},44)}</span><input id="hx-whoNew" maxlength="10" placeholder="이름 (예: 민지)" aria-label="새 사람 이름"><button class="btn a" id="hx-whoAdd">추가</button></div>`:`<button class="wr add" id="hx-whoOpen"><span class="av plus">+</span><b>사람 추가</b></button>`):'');
+  L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{setWho(b.dataset.pick);closeSheets();coach(prof(pid).name+'(으)로 바꿨어요',1800);});
+  L.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{whoEdit=b.dataset.edit;whoDel=null;renderWho(false);setTimeout(()=>{const i=$('hx-whoName');if(i)i.focus();},50);});
+  L.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const v=$('hx-whoName').value.trim();if(v){prof(b.dataset.save).name=v;}whoEdit=null;saveProfs();applyWho();renderWho(false);if(!mode)renderHome();});
+  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(whoDel!==id){whoDel=id;renderWho(false);return;}
+    profs=profs.filter(p=>p.id!==id);hist=hist.filter(r=>pidOf(r)!==id);LS.set('hoop.hist.v2',hist);if(pid===id)pid=profs[0].id;whoEdit=whoDel=null;saveProfs();applyWho();renderWho(false);if(!mode)renderHome();});
+  const op=$('hx-whoOpen');if(op)op.onclick=()=>{renderWho(true);setTimeout(()=>{const i=$('hx-whoNew');if(i)i.focus();},50);};
+  const ad=$('hx-whoAdd');if(ad){const go=()=>{const v=$('hx-whoNew').value.trim();if(!v){$('hx-whoNew').focus();return;}
+    const id='p'+Date.now().toString(36);const used=profs.map(p=>p.c);let c=0;while(used.includes(c)&&c<PCOL.length-1)c++;profs.push({id,name:v,c});setWho(id);renderWho(false);};
+    ad.onclick=go;$('hx-whoNew').onkeydown=e=>{if(e.key==='Enter')go();};}
+}
+$('hx-bWho').addEventListener('click',()=>{if(phase!=='idle')return;whoEdit=whoDel=null;renderWho(false);openSheet('shWho');});
 
 /* ---------- 운동 선택 ---------- */
 function applyEx(){
@@ -802,7 +894,7 @@ function renderExList(file){
 }
 $('hx-bEx').addEventListener('click',()=>{if(phase!=='idle')return;renderExList(false);exThen=()=>{if(ex==='hoop'&&!tgt)setPick(true);else coach(EX[ex].name+' · 폰은 '+EX[ex].tip,3000);};renderExList();openSheet('shEx');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess)keepAwake(true);});
-swatch();setGo();applyEx();renderHome();
+swatch();setGo();applyEx();applyWho();renderHome();
 }
 </script>
 </body>
