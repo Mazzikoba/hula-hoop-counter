@@ -149,7 +149,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .exc{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 14px 13px;min-height:158px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;transition:transform .12s,background .12s}
 .exc:active{transform:scale(.97);background:var(--s2)}
 .exc .ic{width:52px;height:52px;border-radius:16px;background:var(--ac2);color:var(--ac);display:grid;place-items:center}
-.exc .ic svg.i{width:30px;height:30px;stroke-width:1.9}
+.exc .ic svg.pic{width:40px;height:40px}
+.exi svg.pic{width:34px;height:34px}
+.tile .tn svg.pic{width:20px;height:20px;color:var(--ac)}
 .exc .go2{position:absolute;top:14px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--s3);display:grid;place-items:center;color:var(--tx)}
 .exc .go2 svg{width:12px;height:12px;fill:currentColor}
 .exc b{font-size:17px;font-weight:700;margin-top:auto;line-height:1.25}
@@ -296,7 +298,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </div>
 
 <script>
-/* 훌라후프·줄넘기 아이콘: Tabler Icons (MIT License, Copyright (c) 2020-2026 Paweł Kuna) */
 {
 const $=id=>document.getElementById(id.startsWith('hx-')?id:'hx-'+id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -308,6 +309,35 @@ let hist=LS.get('hoop.hist.v2',[]);
 const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER;
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const AC='#c8ff2e';
+const icL=(d,w=4.8,c='currentColor')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const icF=d=>`<path d="${d}" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>`;
+const icH=(x,y,r=4.7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/>`;
+const icW='#ffffff';
+const PIC={
+hoop: icL('M9.2 27.8C9.2 22.6 39 21.2 38.8 26.2',2.8,icW).replace('/>',' opacity=".55"/>')
+  + icF('M18.6 15.6h10.8l-1.4 14h-8z')+icH(24,8.6)
+  + icL('M19 17 9 14.2')+icL('M29 17l6.4-6.6 2.6-6')
+  + icL('M21.2 30.5 19.4 44')+icL('M26.8 30.5 29.4 44')
+  + icL('M9.2 27.8c.6 4.6 29.8 3.4 29.6-1.6',2.8,icW),
+rope: icL('M9 28.5C4.4-2.5 43.6-2.5 39 28.5',2.2,icW)
+  + icF('M19 20.6h10l-1.2 13.4h-7.6z')+icH(24,14.2)
+  + icL('M19.4 22.2 13.4 26.6 9.6 28.4')+icL('M28.6 22.2l6 4.4 3.8 1.8')
+  + icL('M21.6 34.6 19.8 45')+icL('M26.4 34.6 28.2 45')
+  + icL('M7.6 27.2l3.4 2.6',3.4,icW)+icL('M40.4 27.2 37 29.8',3.4,icW),
+jack: icF('M19 16.4h10l-1.2 13.6h-7.6z')+icH(24,9.2)
+  + icL('M19.6 17.6 13.2 10.4 10.4 3.8')+icL('M28.4 17.6l6.4-7.2 2.8-6.6')
+  + icL('M21.4 30.6 14 44')+icL('M26.6 30.6 34 44')
+  + icL('M5.6 13.4 3 12.2',2.2,icW)+icL('M6.2 20.2H3.4',2.2,icW)+icL('M42.4 13.4l2.6-1.2',2.2,icW)+icL('M41.8 20.2h2.8',2.2,icW),
+squat: icL('M17.4 6.2c-3 .6-4.2 3.6-3 6.6',2.4)+icH(22,8.4)
+  + icL('M21.2 17.8 17 27.4',8.4)
+  + icL('M22 18.6h12.4',4.4)
+  + icL('M17 27.6h12.6',6)
+  + icL('M30 28.4 28.4 41.6',5)
+  + icL('M28.4 42.6h5.2',4)
+  + icL('M8 45.4h32',2,icW).replace('/>',' opacity=".35"/>')
+};
+
+
 const EX={
   hoop:{name:'훌라후프',unit:'회전',rate:'rpm',rateL:'RPM',gap:200,tip:'정면 · 머리부터 발끝까지',icon:'<path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l2 1.5l6 .5l6 -.5l2 -1.5"/><path d="M16 21l-4 -8v-5"/><path d="M8 21l4 -8"/><path d="M9.007 10.999c-2.37 .32 -4.007 1.201 -4.007 2.001c0 1.105 3.134 2 7 2s7 -.895 7 -2c0 -.798 -1.636 -1.679 -4 -2"/>'},
   rope:{name:'줄넘기',unit:'회',rate:'회/분',rateL:'회/분',gap:170,tip:'정면 · 발끝까지 보이게',icon:'<path d="M6 14v-6a3 3 0 1 1 6 0v8a3 3 0 0 0 6 0v-6"/><path d="M16 5a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2a2 2 0 0 1 -2 -2l0 -3"/><path d="M4 16a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2a2 2 0 0 1 -2 -2l0 -3"/>'},
@@ -317,7 +347,7 @@ const EX={
 let ex=EX[S.ex]?S.ex:'hoop';
 const poseOn=()=>ex!=='hoop'||S.pose;
 const exOf=r=>EX[r.ex]?r.ex:'hoop';
-const ico=k=>`<svg class="i" viewBox="0 0 24 24">${EX[k].icon}</svg>`;
+const ico=k=>`<svg class="pic" viewBox="0 0 48 48" aria-hidden="true">${PIC[k]}</svg>`;
 
 const v=$('hx-v'),ov=$('hx-ov'),oc=ov.getContext('2d'),dbg=$('hx-dbg'),dc=dbg.getContext('2d');
 const pc=document.createElement('canvas'),px=pc.getContext('2d',{willReadFrequently:true});
