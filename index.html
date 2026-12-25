@@ -63,6 +63,29 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .coach.on{opacity:1;transform:translate(-50%,0)}
 .coach.top{top:calc(env(safe-area-inset-top) + 14px);bottom:auto}
 .cd{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);pointer-events:none}
+.cdw{display:flex;flex-direction:column;align-items:center}
+.cdw .cdd{height:118px;margin-top:-14px;animation:dhop .5s ease-out}
+.cdw.go span{font-size:84px;font-weight:800;color:var(--ac);line-height:1.1;animation:cd .65s ease-out}
+.cdw.go .cdd{height:170px}
+@keyframes dhop{0%{transform:translateY(14px) scale(.92)}60%{transform:translateY(-8px)}100%{transform:none}}
+.coach[data-k]::before{width:34px!important;height:34px!important;border-radius:50%!important;background:center/cover no-repeat #f5e7cf!important;margin:-4px 0 -4px -6px}
+.coach[data-k=warn]::before{background-image:url(img/dog/f_worry.webp?v=1)!important}
+.coach[data-k=good]::before{background-image:url(img/dog/f_happy.webp?v=1)!important}
+.hero{position:relative}
+.buddy{position:absolute;right:-4px;bottom:-6px;width:150px;height:150px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.buddy img{position:absolute;right:6px;bottom:0;height:112px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.buddy .bub{position:absolute;right:66px;top:0;max-width:150px;width:max-content;background:#fff;color:#111;font-size:12.5px;font-weight:700;line-height:1.35;padding:7px 10px;border-radius:12px 12px 2px 12px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.buddy.hop img{animation:dhop .5s ease-out}
+.rh.hasdog{position:relative}
+.rdog{position:absolute;right:-2px;top:0;width:96px}
+.rdog img{width:96px;display:block;margin-top:2px;animation:dhop .6s ease-out}
+.rdog .bub{position:absolute;right:58px;top:-6px;width:max-content;max-width:120px;background:#fff;color:#111;font-size:12px;font-weight:700;line-height:1.3;padding:6px 9px;border-radius:11px 11px 2px 11px;text-align:left}
+.rdog .bub+img{margin-top:26px}
+.ddog{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px}
+.ddog img{height:84px;animation:dhop .6s ease-out}
+.ddog .rk{margin:0}
+.edog{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0 22px}
+.edog img{height:86px;opacity:.95}
 .cd span{font-size:200px;font-weight:200;line-height:1;animation:cd 1s ease-out}
 @keyframes cd{0%{transform:scale(1.25);opacity:0}25%{transform:scale(1);opacity:1}100%{opacity:.85}}
 #hx-dbg{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 118px);height:60px;width:calc(100% - 28px);background:rgba(18,18,20,.8);border:1px solid var(--line);border-radius:12px;pointer-events:none}
@@ -859,9 +882,9 @@ $('hx-go').addEventListener('click',()=>{
   if(mode==='file'&&v.ended)v.currentTime=0;
   if(mode==='file'||!S.cd){beginSess();return;}
   phase='cd';setGo();applyMode();coachOff();let k=3;
-  const showN=()=>{$('hx-cd').innerHTML='<span class="num">'+k+'</span>';tone(660,660,.12,.16);say(String(k));};
-  $('hx-cd').hidden=false;showN();
-  cdTimer=setInterval(()=>{k--;if(k>0)showN();else{clearInterval(cdTimer);$('hx-cd').hidden=true;tone(1320,1320,.25,.18);say('시작');beginSess();}},1000);
+  const showN=()=>{$('hx-cd').innerHTML='<div class="cdw"><span class="num">'+k+'</span><img class="cdd" src="'+DOG('fight')+'" alt=""></div>';tone(660,660,.12,.16);say(String(k));};
+  $('hx-cd').hidden=false;$('hx-coach').classList.remove('on');showN();
+  cdTimer=setInterval(()=>{k--;if(k>0)showN();else{clearInterval(cdTimer);$('hx-cd').innerHTML='<div class="cdw go"><span>시작!</span><img class="cdd" src="'+DOG('cheer')+'" alt=""></div>';setTimeout(()=>{if(phase!=='idle'||sess)$('hx-cd').hidden=true;},650);tone(1320,1320,.25,.18);say('시작');beginSess();}},1000);
 });
 v.addEventListener('ended',()=>{if(mode==='file'&&(phase==='wait'||phase==='on'))finish();});
 
@@ -1146,13 +1169,25 @@ function bindMission(root){
   root.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{prof(pid).goal=+x.dataset.g;goalOpen=false;saveProfs();renderHome();});
 }
 
+/* ---------- 캐릭터 ---------- */
+const DOG=n=>'img/dog/r_'+n+'.webp?v=1';
+const DOGSAY={wave:['오늘 첫 운동 해볼까?','같이 운동하자!'],tap:['오늘도 화이팅!','물 한 잔 마시고 시작해요','천천히, 정확하게!','할 수 있어!','같이 하면 더 재밌어요']};
+function buddyOf(s){const g=goalOf(pid),tot=s.tdSum,stk=streakOf(pid);
+  if(tot>=g)return {p:'cheer',t:'오늘 목표 달성! 최고야'};
+  if(tot>0)return {p:'fight',t:'목표까지 '+(g-tot)+'회! 조금만 더'};
+  if(stk>0)return {p:'fight',t:'연속 '+stk+'일째! 오늘도 이어가자'};
+  return {p:'wave',t:'오늘 첫 운동 해볼까?'};}
+function reactOf(r,nb){if(nb)return {p:'trophy',t:'최고 기록 달성!'};const sc=r.score;
+  if(sc!=null&&sc>=90)return {p:'cheer',t:'완벽해요!'};if(sc!=null&&sc>=80)return {p:'thumb',t:'잘했어요!'};return {p:'fight',t:'다음엔 더 잘할 수 있어!'};}
+const emptyDog=t=>`<div class="empty edog"><img src="${DOG('sleep')}" alt=""><span>${t}</span></div>`;
+
 /* ---------- 대결 결과 ---------- */
 const CROWN='<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></svg>';
 function showDuel(recs){
   const w=recs[0].count===recs[1].count?-1:(recs[0].count>recs[1].count?0:1);
   $('hx-resH').textContent=w<0?'무승부':pName(P[w])+' 승리!';$('hx-resD').textContent=fmtD(recs[0].ts)+' · '+EX[ex].name+' '+mmss(tLen)+' 대결';
   $('hx-resBody').innerHTML=`<div class="vs">${recs.map((r,i)=>`<div class="vsc${i===w?' win':''}">${i===w?CROWN:''}${avatar(pObj(P[i]),46)}<b>${esc(pName(P[i]))}</b><div class="n num">${r.count}</div><span>${r.avg} ${EX[ex].rate} · 점수 ${grade(r.score)}</span></div>`).join('<div class="vsx">VS</div>')}</div>
-  ${w>=0?`<p class="rk" style="text-align:center">${recs[w].count-recs[1-w].count}회 차이로 ${esc(pName(P[w]))} 승리</p>`:''}
+  <div class="ddog"><img src="${DOG(w>=0?'crown':'thumb')}" alt=""><p class="rk">${w>=0?`${recs[w].count-recs[1-w].count}회 차이로 ${esc(pName(P[w]))} 승리!`:'둘 다 잘했어요!'}</p></div>
   <div id="hx-recBox"></div>
   <div class="acts"><button id="hx-rAgain">한 판 더</button><button class="a" id="hx-rDone">완료</button></div>`;
   openSheet('shRes');recReady();
@@ -1205,7 +1240,8 @@ function spark(ser){if(!ser||ser.length<2)return '';const ys=ser.map(p=>p[1]),lo
 function showResult(r,nb,fromHist){
   $('hx-resH').textContent=fromHist?'세션 상세':'운동 완료';$('hx-resD').textContent=fmtD(r.ts);
   const W=Math.max(260,Math.min(588,($('hx-shRes').clientWidth||360)-32));
-  $('hx-resBody').innerHTML=`<div class="rh">${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${esc(prof(pidOf(r)).name)} · ${EX[exOf(r)].name} · ${EX[exOf(r)].unit}${r.mode==='timer'?' · '+mmss(r.len)+' 타이머':''}</div>${r.vs?`<div class="rk">${r.count>r.vs.count?'승리':r.count<r.vs.count?'패배':'무승부'} · vs ${esc(r.vs.name)} ${r.vs.count}</div>`:rankLine(r)}</div>
+  const rx=fromHist?null:reactOf(r,nb);
+  $('hx-resBody').innerHTML=`<div class="rh${rx?' hasdog':''}">${rx?`<div class="rdog"><div class="bub">${rx.t}</div><img src="${DOG(rx.p)}" alt=""></div>`:''}${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${esc(prof(pidOf(r)).name)} · ${EX[exOf(r)].name} · ${EX[exOf(r)].unit}${r.mode==='timer'?' · '+mmss(r.len)+' 타이머':''}</div>${r.vs?`<div class="rk">${r.count>r.vs.count?'승리':r.count<r.vs.count?'패배':'무승부'} · vs ${esc(r.vs.name)} ${r.vs.count}</div>`:rankLine(r)}</div>
   <div class="kg"><div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>평균 속도</span></div>
   <div><b class="num">${r.max||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>최고 속도</span></div><div><b class="sc"><span class="num">${grade(r.score)}</span><i>${r.score!=null?r.score+'점':''}</i></b><span>동작 점수${r.score!=null?' · 리듬 '+r.steady+(r.form!=null?' · 자세 '+r.form:''):''}</span></div></div>
   ${coachCard(r)}
@@ -1252,19 +1288,20 @@ function renderHist(){
   const s=stats();
   $('hx-histBody').innerHTML=exTiles()+badgesHTML()+`
   <div class="card" style="background:var(--s2);border:0"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
-  <div class="gt">${esc(prof(pid).name)}의 전체 세션 · ${myHist().length}</div>`+(myHist().length?`<div class="grp">${listHTML(myHist(),s.best)}</div>`:'<p class="empty">아직 기록이 없어요</p>');
+  <div class="gt">${esc(prof(pid).name)}의 전체 세션 · ${myHist().length}</div>`+(myHist().length?`<div class="grp">${listHTML(myHist(),s.best)}</div>`:emptyDog('아직 기록이 없어요'));
   bindList($('hx-histBody'));
 }
 function renderHome(){
   const s=stats(),b=bests();
-  $('hx-homeBody').innerHTML=`<button class="who" id="hx-bWhoHome">${avatar(prof(pid),30)}<span>${esc(prof(pid).name)}</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="hero"><div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>${missionHTML(s)}
+  $('hx-homeBody').innerHTML=`<button class="who" id="hx-bWhoHome">${avatar(prof(pid),30)}<span>${esc(prof(pid).name)}</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="hero">${(()=>{const b=buddyOf(s);return `<div class="buddy" id="hx-buddy"><div class="bub" id="hx-bub">${b.t}</div><img src="${DOG(b.p)}" alt="" id="hx-bimg"></div>`;})()}<div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>${missionHTML(s)}
   <div class="sect"><h3>운동</h3><span>눌러서 바로 시작</span></div>
   <div class="exg">${Object.keys(EX).map(k=>{const t=s.td.filter(r=>exOf(r)===k).reduce((a,r)=>a+r.count,0);return `<button class="exc" data-k="${k}" aria-label="${EX[k].name} 시작"><span class="ic">${ico(k)}</span><span class="gq" role="button" data-g="${k}" aria-label="${EX[k].name} 방법 보기"><i>?</i>방법</span><b>${EX[k].name}</b><span class="rec">최고 <em class="num">${b[k]||'–'}</em>${t?` · 오늘 <em class="num">${t}</em>`:''}</span></button>`;}).join('')}</div>
   <div style="margin-top:22px">${rankHTML()}</div>
   <div class="card"><div class="ch"><h3>최근 7일</h3><span>전체 횟수</span></div>${weekHTML(s.week)}</div>
-  <div class="card" style="padding:6px 2px"><div class="ch" style="padding:10px 14px 0;margin-bottom:2px"><h3>최근 세션</h3>${myHist().length>3?'<button id="hx-bAll">전체 보기</button>':''}</div>${myHist().length?listHTML(myHist().slice(0,3),s.best):'<p class="empty">기록이 여기에 쌓여요</p>'}</div>
+  <div class="card" style="padding:6px 2px"><div class="ch" style="padding:10px 14px 0;margin-bottom:2px"><h3>최근 세션</h3>${myHist().length>3?'<button id="hx-bAll">전체 보기</button>':''}</div>${myHist().length?listHTML(myHist().slice(0,3),s.best):emptyDog('기록이 여기에 쌓여요')}</div>
   `;
   bindList($('hx-homeBody'));bindRank($('hx-homeBody'));bindMission($('hx-homeBody'));
+  {const bd=$('hx-buddy');if(bd)bd.onclick=()=>{const L=DOGSAY.tap;$('hx-bub').textContent=L[Math.floor(Math.random()*L.length)];bd.classList.remove('hop');void bd.offsetWidth;bd.classList.add('hop');tone(880,1320,.08,.08);};}
   $('hx-bWhoHome').onclick=()=>{renderWho(false);openSheet('shWho');};
   $('hx-homeBody').querySelectorAll('.exc').forEach(c=>c.onclick=e=>{const k=c.dataset.k,go=()=>{tone(1,1,.001,.0001);setEx(k);startCam();};if(e.target.closest('.gq')||!seenGuide(k)){e.stopPropagation();openGuide(k,go);return;}go();});
   if($('hx-bAll'))$('hx-bAll').onclick=()=>{renderHist();openSheet('shHist');};
@@ -1485,7 +1522,7 @@ function gDraw(ts){
 function gLoad(k){const g=GD[k];if(!g||!g.img)return;
   const mk=(u,r)=>{const im=new Image();im.decoding='async';im.src=u+(r?'&r='+Date.now():'');im.onerror=()=>{if(!im._re){const n=mk(u,1);n._re=1;const a=gImgs[k],j=a.indexOf(im);if(j>=0)a[j]=n;}};return im;};
   if(!gImgs[k])gImgs[k]=g.img.map(u=>mk(u));else gImgs[k]=gImgs[k].map((im,j)=>im.complete&&!im.naturalWidth?mk(g.img[j],1):im);}
-setTimeout(()=>Object.keys(GD).forEach(gLoad),1200);
+setTimeout(()=>{Object.keys(GD).forEach(gLoad);window._dogPre=['wave','cheer','thumb','fight','worry','trophy','crown','sleep'].map(n=>{const im=new Image();im.src=DOG(n);return im;}).concat(['f_worry','f_happy'].map(n=>{const im=new Image();im.src='img/dog/'+n+'.webp?v=1';return im;}));},1200);
 function openGuide(k,after){
   gKey=k;gAfter=after||null;const g=GD[k],e=EX[k];
   gLoad(k);
