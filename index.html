@@ -81,14 +81,31 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .buddy img{position:absolute;right:6px;bottom:0;height:112px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .buddy .bub{position:absolute;right:66px;top:0;max-width:150px;width:max-content;background:#fff;color:#111;font-size:12.5px;font-weight:700;line-height:1.35;padding:7px 10px;border-radius:12px 12px 2px 12px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .buddy.hop img{animation:dhop .5s ease-out}
-.rh.hasdog{position:relative}
-.rdog{position:absolute;right:-2px;top:0;width:96px}
-.rdog img{width:96px;display:block;margin-top:2px;animation:dhop .6s ease-out}
-.rdog .bub{position:absolute;right:58px;top:-6px;width:max-content;max-width:120px;background:#fff;color:#111;font-size:12px;font-weight:700;line-height:1.3;padding:6px 9px;border-radius:11px 11px 2px 11px;text-align:left}
-.rdog .bub+img{margin-top:26px}
+.rdog{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 14px}
+.rdog img{height:76px;animation:dhop .6s ease-out;flex:none}
+.rdog .bub{position:relative;background:#fff;color:#111;font-size:14px;font-weight:700;line-height:1.35;padding:9px 13px;border-radius:14px;max-width:220px}
+.rdog .bub::before{content:'';position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#fff}
 .ddog{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px}
 .ddog img{height:84px;animation:dhop .6s ease-out}
 .ddog .rk{margin:0}
+.rot{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.88);display:grid;place-items:center;text-align:center;padding:24px}
+.rotc b{display:block;font-size:20px;margin-top:14px}.rotc p{color:var(--tx2);margin:6px 0 22px;font-size:14px}
+.rotc button{height:44px;padding:0 18px;border-radius:22px;background:var(--s3);font-weight:700;font-size:14px}
+.rph{width:84px;height:84px;fill:none;stroke:var(--ac);stroke-width:3;stroke-linecap:round;animation:rph 2.2s ease-in-out infinite}
+@keyframes rph{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.kc{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.kcv{height:30px;padding:0 12px;border-radius:15px;background:rgba(255,140,60,.14);color:#ffb27a;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.kcv b{font-size:15px;color:#ffcfa6}
+.kcb{height:30px;padding:0 12px;border-radius:15px;background:var(--s3);font-size:12.5px;font-weight:700;color:var(--tx)}
+.wr.bodyf{flex-wrap:wrap;gap:8px;padding-top:2px}
+.bodyf label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--tx2);background:var(--s2);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:0 8px;height:38px}
+.bodyf input{width:46px;background:none;border:0;color:var(--tx);font:inherit;font-size:15px;font-weight:700;text-align:right;outline:none;-moz-appearance:textfield}
+.bodyf input::-webkit-outer-spin-button,.bodyf input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.bodyf i{font-style:normal;font-size:12px}
+.bodyf .sx{display:flex;background:var(--s2);border-radius:10px;padding:3px;height:38px}
+.bodyf .sx button{padding:0 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--tx2)}
+.bodyf .sx button.on{background:var(--ac);color:#000}
+.bodyf small{flex-basis:100%;color:var(--tx3);font-size:12px;line-height:1.4}
 .edog{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0 22px}
 .edog img{height:86px;opacity:.95}
 .cd span{font-size:200px;font-weight:200;line-height:1;animation:cd 1s ease-out}
@@ -349,6 +366,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tile .tn svg.i{width:16px;height:16px;color:var(--ac)}
 .it .d .x2{color:var(--ac);font-weight:700;margin-right:6px}
 </style>
+<div class="rot" id="hx-rot" hidden><div class="rotc"><svg viewBox="0 0 64 64" class="rph"><rect x="20" y="8" width="24" height="44" rx="5"/><path d="M28 46h8"/></svg><b>폰을 가로로 돌려 주세요</b><p>2인 대결은 가로 화면에서 두 사람이 더 잘 보여요</p><button id="hx-rotSkip">세로로 그냥 할게요</button></div></div>
 <div class="sheet" id="hx-shGuide" role="dialog" aria-label="운동 방법">
 <div class="grab"></div>
 <div class="sh"><div><h2 id="hx-gH">운동</h2><p>올바른 운동 방법</p></div><button class="x" data-close aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -685,7 +703,7 @@ function loadFile(f){
   v.addEventListener('loadeddata',()=>{v.pause();v.currentTime=.05;},{once:true});
   closeSheets();ready();
 }
-function goHome(){cancelSess();stopSrc();mode=null;applyMode();closeSheets();$('hx-hud').hidden=true;$('hx-dock').hidden=true;$('hx-dbg').hidden=true;coachOff();setPick(false);renderHome();$('hx-home').hidden=false;}
+function goHome(){cancelSess();stopSrc();mode=null;if(runMode==='duel'||isLand())orient(false);applyMode();closeSheets();$('hx-hud').hidden=true;$('hx-dock').hidden=true;$('hx-dbg').hidden=true;coachOff();setPick(false);renderHome();$('hx-home').hidden=false;}
 
 /* ---------- 후프 색 지정 ---------- */
 function setPick(on){picking=on;ov.classList.toggle('pick',on);if(on)coach('화면 속 후프를 탭하세요');else coachOff();if(typeof applyMode==='function'&&$('hx-modes'))applyMode();}
@@ -762,7 +780,7 @@ function poseStep(i){
       if(vs(el)>.35){const h=(S0.y-Q(el).y)/L;return {o:clamp((h+.25)/.4,0,1),h:h+.45};}
       return null;};
     const A1=arm(11,13,15),A2=arm(12,14,16);
-    let ao=null,ah=null;if(A1&&A2){ao=Math.min(A1.o,A2.o)*.6+Math.max(A1.o,A2.o)*.4;ah=Math.min(A1.h,A2.h);}else if(A1||A2){const A=A1||A2;ao=A.o;ah=A.h;}
+    let ao=null,ah=null;if(A1&&A2){ao=Math.min(A1.o,A2.o)*.6+Math.max(A1.o,A2.o)*.4;ah=Math.max(A1.h,A2.h);}else if(A1||A2){const A=A1||A2;ao=A.o;ah=A.h;}
     /* 다리: 발목 사이 거리 ÷ 어깨너비 */
     let lo2=null;const shW=Math.max(.02,Math.abs(Q(11).x-Q(12).x)*asp);
     if(vs(27)>.4&&vs(28)>.4){const sp=Math.abs(Q(27).x-Q(28).x)*asp/shW;lo2=clamp((sp-1.05)/1.1,0,1);}
@@ -783,18 +801,27 @@ function poseStep(i){
     else{if(r<DN)D.st=-1;if(D.st===-1)D.ext=Math.min(D.ext==null?r:D.ext,r);}
     sv=r-(UP+DN)/2;th=(UP-DN)/2;
   }else if(ex==='pushup'){
+    /* 옆·정면 모두: ① 팔꿈치 각도 ② 손목 대비 어깨 높이(최대값 기준 비율)를 합쳐 판단 */
     const asp=(v.videoWidth||9)/(v.videoHeight||16),vs=k=>L0[k].vis;
-    const sd=vs(11)+vs(13)+vs(15)>=vs(12)+vs(14)+vs(16)?[11,13,15,23]:[12,14,16,24];
-    if(!ok(sd[0],sd[1],sd[2],sd[3]))return bad();
-    const A=Q(sd[0]),E=Q(sd[1]),Wr=Q(sd[2]),Hp=Q(sd[3]);
-    const ax=(A.x-E.x)*asp,ay=A.y-E.y,bx=(Wr.x-E.x)*asp,by=Wr.y-E.y;
-    const ang=Math.acos(clamp((ax*bx+ay*by)/Math.max(1e-6,Math.hypot(ax,ay)*Math.hypot(bx,by)),-1,1))*57.3;
-    const body=Math.atan2(Math.abs(Hp.y-A.y),Math.max(1e-4,Math.abs(Hp.x-A.x)*asp))*57.3;
-    if(body>55){if(t-D.lastValid>700)D.st=0;D.valid=false;if(i===0)pushSig(null,0,0);return;}
-    if(ang>150){if(D.st===-1){ev=cross(i,t);if(ev===1&&D.ext!=null)D.form.push(clamp((165-D.ext)/75,0,1));D.ext=null;}D.st=1;}
-    else if(ang<110){D.st=-1;}
-    if(D.st===-1)D.ext=Math.min(D.ext==null?ang:D.ext,ang);
-    sv=(ang-130)/45;th=.45;
+    if(!(vs(11)>.4||vs(12)>.4))return bad();
+    const wv=[15,16].filter(k=>vs(k)>.35);if(!wv.length)return bad();
+    const shY=[11,12].filter(k=>vs(k)>.4).reduce((a,k,_,A)=>a+Q(k).y/A.length,0);
+    const wrY=wv.reduce((a,k)=>a+Q(k).y/wv.length,0);
+    const shW=Math.abs(Q(11).x-Q(12).x)*asp,ref=Math.max(L,shW,.05);
+    /* 서 있는 자세 제외: 발목(또는 무릎)이 엉덩이보다 한참 아래면 서 있는 것 */
+    const hipY=mhy,lowY=vs(27)>.4||vs(28)>.4?Math.max(vs(27)>.4?Q(27).y:0,vs(28)>.4?Q(28).y:0):(vs(25)>.4||vs(26)>.4?Math.max(vs(25)>.4?Q(25).y:0,vs(26)>.4?Q(26).y:0)+L*.5:null);
+    const standing=(vs(23)>.4||vs(24)>.4)&&lowY!=null&&(lowY-hipY)/ref>.75;
+    if(standing||wrY<shY){if(t-D.lastValid>700)D.st=0;D.valid=false;if(i===0)pushSig(null,0,0);return;}
+    const h=(wrY-shY)/ref;D.pb=Math.max(h,(D.pb||h)*Math.exp(-dt/12000));const sr=clamp((h/Math.max(.05,D.pb)-.5)/.38,0,1);
+    let sa=null;const sd=vs(11)+vs(13)+vs(15)>=vs(12)+vs(14)+vs(16)?[11,13,15]:[12,14,16];
+    if(sd.every(k=>vs(k)>.4)){const A=Q(sd[0]),E=Q(sd[1]),Wr=Q(sd[2]),ax=(A.x-E.x)*asp,ay=A.y-E.y,bx=(Wr.x-E.x)*asp,by=Wr.y-E.y;
+      const ang=Math.acos(clamp((ax*bx+ay*by)/Math.max(1e-6,Math.hypot(ax,ay)*Math.hypot(bx,by)),-1,1))*57.3;sa=clamp((ang-95)/60,0,1);D.pang=ang;}
+    const side=shW<L*.45,sc=sa==null?sr:side?sa*.6+sr*.4:Math.min(sa,1)*.3+sr*.7;
+    D.pj=D.pj==null?sc:D.pj*.4+sc*.6;const pj=D.pj;
+    if(pj>.72){if(D.st===-1){ev=cross(i,t);if(ev===1&&D.ext!=null)D.form.push(side&&D.amin!=null?clamp((150-D.amin)/55,0,1):clamp((.62-D.ext)/.42,0,1));D.ext=null;D.amin=null;}D.st=1;}
+    else if(pj<.38){D.st=-1;}
+    if(D.st===-1){D.ext=Math.min(D.ext==null?pj:D.ext,pj);if(sa!=null)D.amin=Math.min(D.amin==null?D.pang:D.amin,D.pang);}
+    sv=(pj-.55)*2.2;th=.35;
   }else if(ex==='burpee'){
     if(!ok(11,12,27,28))return bad();
     const h=((Q(27).y+Q(28).y)/2-msy)/L;
@@ -939,8 +966,9 @@ function finish(){
     const fm=p.det.form.length?Math.round(100*p.det.form.reduce((a,b)=>a+b,0)/p.det.form.length):null;
     const score=p.count<3?null:Math.round(fm==null?steady:steady*.5+fm*.5);
     let ser=p.series;if(ser.length>240){const k=ser.length/240;ser=Array.from({length:240},(_,j)=>ser[Math.floor(j*k)]);}
-    return {id:Date.now()+i,ts:Date.now(),ex,pid:p.pid,mode:runMode,len:s.timed?tLen:0,count:p.count,dur:+dur.toFixed(1),avg:Math.round(avg),max:Math.round(p.max),steady,form:fm,score,series:ser,cues:i===0&&runMode!=='duel'?Object.assign({},s.cues||{}):undefined};
+    return {id:Date.now()+i,ts:Date.now(),ex,pid:p.pid,mode:runMode,len:s.timed?tLen:0,count:p.count,dur:+dur.toFixed(1),avg:Math.round(avg),max:Math.round(p.max),steady,form:fm,score,series:ser,cues:i===0&&runMode!=='duel'?Object.assign({},s.cues||{}):undefined,kcal:null};
   });
+  recs.forEach(r=>{const pp=r.pid&&profs.find(x=>x.id===r.pid);if(pp&&pp.kg>0)r.kcal=Math.round(kcalOf(r,pp)*10)/10;});
   if(runMode==='duel'){recs[0].vs={pid:recs[1].pid,name:pName(P[1]),count:recs[1].count};recs[1].vs={pid:recs[0].pid,name:pName(P[0]),count:recs[0].count};}
   recs.filter(r=>r.pid!=='guest'&&r.count>0).forEach(r=>hist.unshift(r));hist=hist.slice(0,400);LS.set('hoop.hist.v2',hist);
   const newB=[...badgeSet(pid)].filter(b=>!before.has(b));
@@ -1138,13 +1166,13 @@ function applyMode(){
 function setRunMode(m){
   if(phase!=='idle')return;
   if(m==='duel'){renderDuel();openSheet('shDuel');return;}
-  runMode=m;S.runMode=m;LS.set('hoop.set.v2',S);
+  runMode=m;S.runMode=m;LS.set('hoop.set.v2',S);orient(false);
   if(pose)try{pose.setOptions({numPoses:1});}catch(e){}
   resetDet();applyMode();
   if(m==='timer')coach('타이머 '+mmss(tLen)+' · 시작하면 바로 시간이 흘러요 · 시간을 누르면 바뀌어요',2600);
 }
 function startDuel(bid){
-  duelB=bid;runMode='duel';
+  duelB=bid;runMode='duel';rotSkip=false;orient(true);
   if(pose)try{pose.setOptions({numPoses:2});}catch(e){}
   resetDet();applyMode();closeSheets();
   coach('왼쪽 '+pName(P[0])+' · 오른쪽 '+pName(P[1])+' · 1.5m 이상 떨어져 서 주세요',3600);
@@ -1189,6 +1217,16 @@ function bindMission(root){
   const b=root.querySelector('#hx-bGoal');if(b)b.onclick=()=>{goalOpen=!goalOpen;renderHome();};
   root.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{prof(pid).goal=+x.dataset.g;goalOpen=false;saveProfs();renderHome();});
 }
+
+/* ---------- 소모 칼로리 (2024 Compendium of Physical Activities MET 기준) ---------- */
+function metOf(k,rate){rate=rate||0;
+  switch(k){case 'hoop':return 4.0;case 'rope':return rate>=100?11.0:8.8;case 'jack':return 7.5;case 'burpee':return 7.5;case 'knee':return 7.5;
+    case 'pushup':return rate>=25?7.5:3.8;case 'squat':case 'lunge':return rate>=20?6.5:3.8;}return 4.0;}
+function kcalOf(r,p){p=p||prof(pidOf(r));const kg=p&&p.kg>0?p.kg:60;let met=metOf(exOf(r),r.avg);
+  /* 키·나이·성별이 있으면 기초대사량(미플린 공식)으로 보정 */
+  if(p&&p.kg>0&&p.cm>0&&p.age>0&&p.sex){const rmr=10*p.kg+6.25*p.cm-5*p.age+(p.sex==='m'?5:-161),mlkg=rmr/1440/5*1000/p.kg;met=met*3.5/Math.max(2.4,Math.min(4.6,mlkg));}
+  return met*3.5*kg/200*(r.dur||0)/60;}
+const kcalTxt=v=>v>=10?Math.round(v):Math.round(v*10)/10;
 
 /* ---------- 캐릭터 ---------- */
 const DOG=n=>'img/dog/r_'+n+'.webp?v=1';
@@ -1262,8 +1300,8 @@ function showResult(r,nb,fromHist){
   $('hx-resH').textContent=fromHist?'세션 상세':'운동 완료';$('hx-resD').textContent=fmtD(r.ts);
   const W=Math.max(260,Math.min(588,($('hx-shRes').clientWidth||360)-32));
   const rx=fromHist?null:reactOf(r,nb);
-  $('hx-resBody').innerHTML=`<div class="rh${rx?' hasdog':''}">${rx?`<div class="rdog"><div class="bub">${rx.t}</div><img src="${DOG(rx.p)}" alt=""></div>`:''}${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${esc(prof(pidOf(r)).name)} · ${EX[exOf(r)].name} · ${EX[exOf(r)].unit}${r.mode==='timer'?' · '+mmss(r.len)+' 타이머':''}</div>${r.vs?`<div class="rk">${r.count>r.vs.count?'승리':r.count<r.vs.count?'패배':'무승부'} · vs ${esc(r.vs.name)} ${r.vs.count}</div>`:rankLine(r)}</div>
-  <div class="kg"><div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>평균 속도</span></div>
+  $('hx-resBody').innerHTML=`<div class="rh">${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${esc(prof(pidOf(r)).name)} · ${EX[exOf(r)].name} · ${EX[exOf(r)].unit}${r.mode==='timer'?' · '+mmss(r.len)+' 타이머':''}</div>${r.vs?`<div class="rk">${r.count>r.vs.count?'승리':r.count<r.vs.count?'패배':'무승부'} · vs ${esc(r.vs.name)} ${r.vs.count}</div>`:rankLine(r)}${kcalChip(r)}</div>
+  ${rx?`<div class="rdog"><img src="${DOG(rx.p)}" alt=""><div class="bub">${rx.t}</div></div>`:''}<div class="kg"><div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>평균 속도</span></div>
   <div><b class="num">${r.max||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>최고 속도</span></div><div><b class="sc"><span class="num">${grade(r.score)}</span><i>${r.score!=null?r.score+'점':''}</i></b><span>동작 점수${r.score!=null?' · 리듬 '+r.steady+(r.form!=null?' · 자세 '+r.form:''):''}</span></div></div>
   ${coachCard(r)}
   <div class="cc"><div class="ch" style="margin:0 2px 6px"><h3 style="margin:0">속도 변화</h3>${r.avg?`<span>┈ 평균 ${r.avg} ${EX[exOf(r)].rate}</span>`:''}</div>${chart(r.series,r.avg,W)}</div>
@@ -1271,9 +1309,13 @@ function showResult(r,nb,fromHist){
   <div class="acts">${fromHist?`<button class="danger" id="hx-rDel">기록 삭제</button><button id="hx-rBack">목록으로</button>`:`<button id="hx-rHist">기록 보기</button><button class="a" id="hx-rDone">완료</button>`}</div>`;
   openSheet('shRes');if(!fromHist)recReady();
   const rg=$('hx-rGuide');if(rg)rg.onclick=()=>openGuide(exOf(r),null);
+  const kb=$('hx-kcSet');if(kb)kb.onclick=()=>{kcBack=r;whoEdit=pidOf(r);whoDel=null;renderWho(false);openSheet('shWho');setTimeout(()=>{const i=$('hx-whoKg');if(i)i.focus();},350);};
   if(fromHist){$('hx-rDel').onclick=()=>{hist=hist.filter(x=>x.id!==r.id);LS.set('hoop.hist.v2',hist);renderHist();openSheet('shHist');};$('hx-rBack').onclick=()=>{renderHist();openSheet('shHist');};}
   else{$('hx-rDone').onclick=()=>{closeSheets();$('hx-count').textContent='0';};$('hx-rHist').onclick=()=>{renderHist();openSheet('shHist');};}
 }
+let kcBack=null;
+function kcalChip(r){const p=prof(pidOf(r));if(!p||!r.dur)return '';const v=r.kcal!=null?r.kcal:kcalOf(r,p),est=!(p.kg>0);
+  return `<div class="kc"><span class="kcv">약 <b class="num">${kcalTxt(v)}</b> kcal</span>${est?'<button class="kcb" id="hx-kcSet">몸무게 넣고 정확하게</button>':''}</div>`;}
 function rankLine(r){
   if(profs.length<2)return '';
   const fb=famBests(exOf(r)),i=fb.findIndex(x=>x.p.id===pidOf(r));if(i<0)return '';
@@ -1299,7 +1341,7 @@ function stats(){
   const H=myHist(),best=H.reduce((m,r)=>Math.max(m,r.count),0),bestR=H.reduce((m,r)=>Math.max(m,r.avg||0),0),tk=dayKey(Date.now());
   const td=H.filter(r=>dayKey(r.ts)===tk);
   const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dayKey(d);week.push({d,td:i===0,sum:H.filter(r=>dayKey(r.ts)===k).reduce((a,r)=>a+r.count,0)});}
-  return {best,bestR,td,tdSum:td.reduce((a,r)=>a+r.count,0),tdDur:td.reduce((a,r)=>a+r.dur,0),week};
+  return {best,bestR,td,tdSum:td.reduce((a,r)=>a+r.count,0),tdDur:td.reduce((a,r)=>a+r.dur,0),tdKcal:td.reduce((a,r)=>a+(r.kcal!=null?r.kcal:kcalOf(r)),0),week};
 }
 function weekHTML(w){const mx=Math.max(1,...w.map(x=>x.sum));
   return `<div class="week">${w.map(x=>`<div class="wk${x.td?' td':''}"><b class="num">${x.sum||''}</b><i style="height:${Math.max(3,x.sum/mx*78)}px"></i><em>${x.td?'오늘':DOW[x.d.getDay()]}</em></div>`).join('')}</div>`;}
@@ -1314,7 +1356,7 @@ function renderHist(){
 }
 function renderHome(){
   const s=stats(),b=bests();
-  $('hx-homeBody').innerHTML=`<button class="who" id="hx-bWhoHome">${avatar(prof(pid),30)}<span>${esc(prof(pid).name)}</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="hero">${(()=>{const b=buddyOf(s);return `<div class="buddy" id="hx-buddy"><div class="bub" id="hx-bub">${b.t}</div><img src="${DOG(b.p)}" alt="" id="hx-bimg"></div>`;})()}<div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur):'오늘 첫 세션을 시작해 보세요'}</div></div>${missionHTML(s)}
+  $('hx-homeBody').innerHTML=`<button class="who" id="hx-bWhoHome">${avatar(prof(pid),30)}<span>${esc(prof(pid).name)}</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="hero">${(()=>{const b=buddyOf(s);return `<div class="buddy" id="hx-buddy"><div class="bub" id="hx-bub">${b.t}</div><img src="${DOG(b.p)}" alt="" id="hx-bimg"></div>`;})()}<div class="lbl">오늘</div><div class="big num">${s.tdSum}<small>회</small></div><div class="sub">${s.td.length?s.td.length+'세션 · '+durTxt(s.tdDur)+' · 약 '+kcalTxt(s.tdKcal)+' kcal':'오늘 첫 세션을 시작해 보세요'}</div></div>${missionHTML(s)}
   <div class="sect"><h3>운동</h3><span>눌러서 바로 시작</span></div>
   <div class="exg">${Object.keys(EX).map(k=>{const t=s.td.filter(r=>exOf(r)===k).reduce((a,r)=>a+r.count,0);return `<button class="exc" data-k="${k}" aria-label="${EX[k].name} 시작"><span class="ic">${ico(k)}</span><span class="gq" role="button" data-g="${k}" aria-label="${EX[k].name} 방법 보기"><i>?</i>방법</span><b>${EX[k].name}</b><span class="rec">최고 <em class="num">${b[k]||'–'}</em>${t?` · 오늘 <em class="num">${t}</em>`:''}</span></button>`;}).join('')}</div>
   <div style="margin-top:22px">${rankHTML()}</div>
@@ -1336,12 +1378,15 @@ function applyWho(){const b=$('hx-bWho');if(b)b.innerHTML=avatar(prof(pid),34);}
 function renderWho(addOpen){
   const L=$('hx-whoList');
   L.innerHTML=profs.map(p=>{const n=hist.filter(r=>pidOf(r)===p.id).length;
-    if(whoEdit===p.id)return `<div class="wr edit"><span>${avatar(p,44)}</span><input id="hx-whoName" maxlength="10" value="${esc(p.name)}" aria-label="이름"><button class="btn a" data-save="${p.id}">저장</button>${profs.length>1?`<button class="btn ${whoDel===p.id?'dz':''}" data-del="${p.id}">${whoDel===p.id?`기록 ${n}개도 삭제`:'삭제'}</button>`:''}</div>`;
-    return `<div class="wr${p.id===pid?' on':''}"><button class="wp" data-pick="${p.id}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>기록 ${n}개</small></span>${p.id===pid?'<svg class="i ck" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':''}</button><button class="ed" data-edit="${p.id}" aria-label="${esc(p.name)} 편집"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`;}).join('')
+    if(whoEdit===p.id)return `<div class="wr edit"><span>${avatar(p,44)}</span><input id="hx-whoName" maxlength="10" value="${esc(p.name)}" aria-label="이름"><button class="btn a" data-save="${p.id}">저장</button>${profs.length>1?`<button class="btn ${whoDel===p.id?'dz':''}" data-del="${p.id}">${whoDel===p.id?`기록 ${n}개도 삭제`:'삭제'}</button>`:''}</div><div class="wr bodyf"><label>몸무게<input id="hx-whoKg" type="number" inputmode="decimal" min="10" max="250" placeholder="60" value="${p.kg||''}"><i>kg</i></label><label>키<input id="hx-whoCm" type="number" inputmode="decimal" min="80" max="230" placeholder="170" value="${p.cm||''}"><i>cm</i></label><label>나이<input id="hx-whoAge" type="number" inputmode="numeric" min="5" max="100" placeholder="40" value="${p.age||''}"><i>세</i></label><div class="sx"><button data-sx="m" class="${p.sex==='m'?'on':''}">남</button><button data-sx="f" class="${p.sex==='f'?'on':''}">여</button></div><small>칼로리 계산에만 써요. 몸무게만 넣어도 되고, 키·나이·성별까지 넣으면 더 정확해요.</small></div>`;
+    return `<div class="wr${p.id===pid?' on':''}"><button class="wp" data-pick="${p.id}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>기록 ${n}개${p.kg?' · '+p.kg+'kg':''}</small></span>${p.id===pid?'<svg class="i ck" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':''}</button><button class="ed" data-edit="${p.id}" aria-label="${esc(p.name)} 편집"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`;}).join('')
   +(!isPro()&&profs.length>=LIM.profiles?`<div class="wr"><small style="color:var(--tx2)">무료 버전은 ${LIM.profiles}명까지 · 광고 제거 시 최대 8명</small></div>`:profs.length<8?(addOpen?`<div class="wr edit"><span>${avatar({name:'+',c:profs.length},44)}</span><input id="hx-whoNew" maxlength="10" placeholder="이름 (예: 민지)" aria-label="새 사람 이름"><button class="btn a" id="hx-whoAdd">추가</button></div>`:`<button class="wr add" id="hx-whoOpen"><span class="av plus">+</span><b>사람 추가</b></button>`):'');
   L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{setWho(b.dataset.pick);closeSheets();coach(prof(pid).name+'(으)로 바꿨어요',1800);});
   L.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{whoEdit=b.dataset.edit;whoDel=null;renderWho(false);setTimeout(()=>{const i=$('hx-whoName');if(i)i.focus();},50);});
-  L.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const v=$('hx-whoName').value.trim();if(v){prof(b.dataset.save).name=v;}whoEdit=null;saveProfs();applyWho();renderWho(false);if(!mode)renderHome();});
+  L.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{L.querySelectorAll('[data-sx]').forEach(x=>x.classList.toggle('on',x===b&&!b.classList.contains('on')));});
+  L.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const v=$('hx-whoName').value.trim(),pp=prof(b.dataset.save);if(v){pp.name=v;}
+    const num=(id,lo,hi)=>{const x=parseFloat($(id).value);return x>=lo&&x<=hi?Math.round(x*10)/10:0;};pp.kg=num('hx-whoKg',10,250);pp.cm=num('hx-whoCm',80,230);pp.age=Math.round(num('hx-whoAge',5,100));const sx=L.querySelector('[data-sx].on');pp.sex=sx?sx.dataset.sx:'';whoEdit=null;saveProfs();applyWho();renderWho(false);if(!mode)renderHome();
+    if(kcBack){const r=kcBack;kcBack=null;if(pp.kg>0&&pidOf(r)===pp.id){r.kcal=Math.round(kcalOf(r,pp)*10)/10;LS.set('hoop.hist.v2',hist);}closeSheets();setTimeout(()=>showResult(r,false,true),260);}});
   L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(whoDel!==id){whoDel=id;renderWho(false);return;}
     profs=profs.filter(p=>p.id!==id);hist=hist.filter(r=>pidOf(r)!==id);LS.set('hoop.hist.v2',hist);if(pid===id)pid=profs[0].id;whoEdit=whoDel=null;saveProfs();applyWho();renderWho(false);if(!mode)renderHome();});
   const op=$('hx-whoOpen');if(op)op.onclick=()=>{renderWho(true);setTimeout(()=>{const i=$('hx-whoNew');if(i)i.focus();},50);};
@@ -1543,10 +1588,20 @@ function gDraw(ts){
 function gLoad(k){const g=GD[k];if(!g||!g.img)return;
   const mk=(u,r)=>{const im=new Image();im.decoding='async';im.src=u+(r?'&r='+Date.now():'');im.onerror=()=>{if(!im._re){const n=mk(u,1);n._re=1;const a=gImgs[k],j=a.indexOf(im);if(j>=0)a[j]=n;}};return im;};
   if(!gImgs[k])gImgs[k]=g.img.map(u=>mk(u));else gImgs[k]=gImgs[k].map((im,j)=>im.complete&&!im.naturalWidth?mk(g.img[j],1):im);}
+/* ---------- 화면 방향 (2인 대결은 가로) ---------- */
+let rotSkip=false;
+const isLand=()=>matchMedia('(orientation: landscape)').matches;
+async function orient(land){
+  try{if(land&&S.fs!==false&&!isApp()&&!fsEl()){const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq)await rq.call(el,{navigationUI:'hide'});}}catch(e){}
+  try{const o=screen.orientation;if(o&&o.lock)await o.lock(land?'landscape':'portrait');}catch(e){}
+  updRot();}
+function updRot(){const r=$('hx-rot');if(!r)return;r.hidden=!(runMode==='duel'&&!!mode&&!isLand()&&!rotSkip);}
+matchMedia('(orientation: landscape)').addEventListener('change',()=>{updRot();setTimeout(()=>{try{fit();}catch(e){}},300);});
+$('hx-rotSkip').addEventListener('click',()=>{rotSkip=true;updRot();});
 /* ---------- 전체 화면 고정 ---------- */
 const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function lockOri(){try{const o=screen.orientation;if(o&&o.lock)o.lock('portrait').catch(()=>{});}catch(e){}}
+function lockOri(){try{const o=screen.orientation;if(o&&o.lock)o.lock(runMode==='duel'&&mode?'landscape':'portrait').catch(()=>{});}catch(e){}}
 function goFS(){if(S.fs===false)return;if(isApp()){lockOri();return;}if(fsEl())return;
   const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return;
   try{const p=rq.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(lockOri).catch(()=>{});}catch(e){}}
@@ -1650,7 +1705,7 @@ function formWatch(i,L0,ev){
   }else if(ex==='jack'){
     if(D.st===1&&vis(27,28,11,12))mx('feet',Math.abs(X(27)-X(28))/Math.max(.01,Math.abs(X(11)-X(12))));
     if(F.st===1&&D.st===-1){
-      const bad=[];if(lastForm()<.5)bad.push('jk_arms');if(m.feet!=null&&m.feet<1.25)bad.push('jk_legs');
+      const bad=[];if(lastForm()<.3)bad.push('jk_arms');if(m.feet!=null&&m.feet<1.25)bad.push('jk_legs');
       fwEval(F,EXC.jack,bad);F.m={};
     }
   }else if(ex==='knee'){
@@ -1700,5 +1755,20 @@ function coachCard(r){
 swatch();setGo();applyEx();applyWho();renderHome();
 }
 </script>
+<style>
+@media (orientation:landscape) and (max-height:560px){
+  .top{padding-top:calc(env(safe-area-inset-top) + 6px)}
+  .duel{top:calc(env(safe-area-inset-top) + 58px);left:70px;right:90px}
+  .dT{font-size:22px;position:absolute;left:0;right:0;top:34px;z-index:1}
+  .dv{font-size:84px}
+  .metric{top:calc(env(safe-area-inset-top) + 50px)}
+  .dock{max-width:none;width:78px;margin:0;left:auto;right:calc(env(safe-area-inset-right) + 4px);top:74px;bottom:calc(env(safe-area-inset-bottom) + 22px);padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;pointer-events:none}
+  .dock>*{pointer-events:auto}
+  .modes{bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  .coach:not(.top){bottom:calc(env(safe-area-inset-bottom) + 58px)}
+  .sheet{max-height:94dvh;max-width:560px}
+  .cd .num{font-size:120px}.cdw .cdd{height:90px}
+}
+</style>
 </body>
 </html>
