@@ -754,11 +754,25 @@ function poseStep(i){
   const L=Math.max(.04,Math.hypot(msx-mhx,msy-mhy));
   let ev=0,sv=0,th=0;
   if(ex==='jack'){
-    if(!ok(11,12,15,16))return bad();
-    const aL=(Q(11).y-Q(15).y)/L,aR=(Q(12).y-Q(16).y)/L,lo=Math.min(aL,aR),hi=Math.max(aL,aR);
-    if(lo>.3){if(D.st===-1)ev=cross(i,t);D.st=1;D.ext=Math.max(D.ext==null?lo:D.ext,lo);}
-    else if(hi<-.25){if(D.st===1&&D.ext!=null){D.form.push(clamp((D.ext-.3)/.6,0,1));D.ext=null;}D.st=-1;}
-    sv=(lo+hi)/2-.02;th=.28;
+    if(!ok(11,12))return bad();
+    /* 팔: 손목이 안 보이면 팔꿈치로, 손이 화면 위로 나가면 '올림'으로 판단 */
+    const asp=(v.videoWidth||9)/(v.videoHeight||16),vs=k=>Q(k).vis;
+    const arm=(sh,el,wr)=>{const S0=Q(sh);
+      if(vs(wr)>.25||Q(wr).y<.03){const h=Q(wr).y<.03&&vs(wr)<=.25?1.2:(S0.y-Q(wr).y)/L;return {o:clamp((h+.35)/.75,0,1),h};}
+      if(vs(el)>.35){const h=(S0.y-Q(el).y)/L;return {o:clamp((h+.25)/.4,0,1),h:h+.45};}
+      return null;};
+    const A1=arm(11,13,15),A2=arm(12,14,16);
+    let ao=null,ah=null;if(A1&&A2){ao=Math.min(A1.o,A2.o)*.6+Math.max(A1.o,A2.o)*.4;ah=Math.min(A1.h,A2.h);}else if(A1||A2){const A=A1||A2;ao=A.o;ah=A.h;}
+    /* 다리: 발목 사이 거리 ÷ 어깨너비 */
+    let lo2=null;const shW=Math.max(.02,Math.abs(Q(11).x-Q(12).x)*asp);
+    if(vs(27)>.4&&vs(28)>.4){const sp=Math.abs(Q(27).x-Q(28).x)*asp/shW;lo2=clamp((sp-1.05)/1.1,0,1);}
+    else if(vs(25)>.4&&vs(26)>.4){const sp=Math.abs(Q(25).x-Q(26).x)*asp/shW;lo2=clamp((sp-.85)/.7,0,1);}
+    if(ao==null&&lo2==null)return bad();
+    const o=ao==null?lo2:lo2==null?ao:Math.max(ao,ao*.6+lo2*.4,lo2*.9);
+    D.jo=D.jo==null?o:D.jo*.35+o*.65;const jo=D.jo;
+    if(jo>.6){if(D.st===-1)ev=cross(i,t);D.st=1;if(ah!=null)D.ext=Math.max(D.ext==null?ah:D.ext,ah);}
+    else if(jo<.36){if(D.st===1&&D.ext!=null){D.form.push(clamp((D.ext-.3)/.6,0,1));D.ext=null;}D.st=-1;}
+    sv=(jo-.48)*2.2;th=.26;
   }else if(ex==='squat'||ex==='lunge'){
     const sq=ex==='squat';
     if(!(sq?ok(23,24,25,26):ok(23,24,27,28)))return bad();
