@@ -2,11 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>COUNTUP · 카메라 운동 카운터</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="COUNTUP">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--bg:#000;--s1:#121214;--s2:#1c1c1f;--s3:#2a2a2e;--line:rgba(255,255,255,.08);--tx:#f5f5f7;--tx2:#9a9aa1;--tx3:#5f5f66;--ac:#c8ff2e;--ac2:rgba(200,255,46,.14);--red:#ff453a;--amb:#ffb340;--f:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -287,6 +292,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </div>
 <div class="gt">기타</div>
 <div class="grp">
+<div class="ro"><div><b>전체 화면으로 실행</b><small>화면을 누르면 주소창 없이 꽉 찬 화면으로 바뀌어요</small></div><input type="checkbox" class="tsw" id="hx-cFs"></div>
+<button class="ro link" id="hx-bInstall" hidden>홈 화면에 앱으로 추가<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <div class="ro"><div><b>신호 그래프</b><small>인식이 불안정할 때 원인 확인용</small></div><input type="checkbox" class="tsw" id="hx-cDbg"></div>
 <button class="ro link" id="hx-bFile2">찍어 둔 영상으로 분석하기<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <button class="ro link" id="hx-bHome">처음 화면으로<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -484,7 +491,7 @@ const $=id=>document.getElementById(id.startsWith('hx-')?id:'hx-'+id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
 const LS={get(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x));}catch(e){}}};
-const S=Object.assign({tol:22,pose:true,rhy:true,auto:true,autoSec:3,cd:true,snd:true,dbg:false,voice:true,fx:true,rec:true,tLen:60,fcoach:true,gseen:{}},LS.get('hoop.set.v2',{}));
+const S=Object.assign({tol:22,pose:true,rhy:true,auto:true,autoSec:3,cd:true,snd:true,dbg:false,voice:true,fx:true,rec:true,tLen:60,fcoach:true,gseen:{},fs:true},LS.get('hoop.set.v2',{}));
 let tgt=LS.get('hoop.color.v2',null);
 let hist=LS.get('hoop.hist.v2',[]);
 const PCOL=['#c8ff2e','#5ac8fa','#ff9f0a','#ff6482','#bf5af2','#30d158','#ffd60a','#64d2ff'];
@@ -1209,8 +1216,8 @@ $('hx-bFile2').addEventListener('click',()=>{renderExList(true);openSheet('shEx'
 
 /* ---------- 설정 ---------- */
 const saveS=()=>LS.set('hoop.set.v2',S);
-[['cPose','pose'],['cRhy','rhy'],['cAuto','auto'],['cCd','cd'],['cSnd','snd'],['cDbg','dbg'],['cVoice','voice'],['cFx','fx'],['cRec','rec'],['cFcoach','fcoach']].forEach(([id,k])=>{
-  const el=$(id);el.checked=!!S[k];el.addEventListener('change',()=>{S[k]=el.checked;saveS();if(k==='pose'&&S.pose&&mode)initPose();if(k==='pose'&&!S.pose)lm=null;poseUI();});});
+[['cPose','pose'],['cRhy','rhy'],['cAuto','auto'],['cCd','cd'],['cSnd','snd'],['cDbg','dbg'],['cVoice','voice'],['cFx','fx'],['cRec','rec'],['cFcoach','fcoach'],['cFs','fs']].forEach(([id,k])=>{
+  const el=$(id);el.checked=!!S[k];el.addEventListener('change',()=>{S[k]=el.checked;saveS();if(k==='fs'){if(S.fs)goFS();else exitFS();}if(k==='pose'&&S.pose&&mode)initPose();if(k==='pose'&&!S.pose)lm=null;poseUI();});});
 $('hx-bPoseRetry').addEventListener('click',()=>{poseTries=0;poseState='off';modelBuf=null;initPose();});
 [['sTol','oTol','tol',x=>x],['sAuto','oAuto','autoSec',x=>x+'초']].forEach(([id,o,k,fmt])=>{
   const el=$(id);el.value=S[k];$(o).textContent=fmt(S[k]);el.addEventListener('input',()=>{S[k]=+el.value;$(o).textContent=fmt(S[k]);saveS();});});
@@ -1522,6 +1529,19 @@ function gDraw(ts){
 function gLoad(k){const g=GD[k];if(!g||!g.img)return;
   const mk=(u,r)=>{const im=new Image();im.decoding='async';im.src=u+(r?'&r='+Date.now():'');im.onerror=()=>{if(!im._re){const n=mk(u,1);n._re=1;const a=gImgs[k],j=a.indexOf(im);if(j>=0)a[j]=n;}};return im;};
   if(!gImgs[k])gImgs[k]=g.img.map(u=>mk(u));else gImgs[k]=gImgs[k].map((im,j)=>im.complete&&!im.naturalWidth?mk(g.img[j],1):im);}
+/* ---------- 전체 화면 고정 ---------- */
+const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function lockOri(){try{const o=screen.orientation;if(o&&o.lock)o.lock('portrait').catch(()=>{});}catch(e){}}
+function goFS(){if(S.fs===false)return;if(isApp()){lockOri();return;}if(fsEl())return;
+  const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return;
+  try{const p=rq.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(lockOri).catch(()=>{});}catch(e){}}
+function exitFS(){try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(fsEl()&&x)x.call(document);}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('#hx-recBox,input,label,#hx-cFs,[data-nofs]'))return;goFS();},true);
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('hx-bInstall').hidden=false;});
+$('hx-bInstall').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice;}catch(e){}instEv=null;$('hx-bInstall').hidden=true;});
+window.addEventListener('appinstalled',()=>{$('hx-bInstall').hidden=true;coach('홈 화면에 COUNTUP 앱이 추가됐어요',2600);});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTimeout(()=>{Object.keys(GD).forEach(gLoad);window._dogPre=['wave','cheer','thumb','fight','worry','trophy','crown','sleep'].map(n=>{const im=new Image();im.src=DOG(n);return im;}).concat(['f_worry','f_happy'].map(n=>{const im=new Image();im.src='img/dog/'+n+'.webp?v=1';return im;}));},1200);
 function openGuide(k,after){
   gKey=k;gAfter=after||null;const g=GD[k],e=EX[k];
