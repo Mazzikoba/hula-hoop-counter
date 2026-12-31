@@ -1,0 +1,9 @@
+{
+  "appId": "com.mazzikoba.countup",
+  "appName": "COUNTUP",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000",
+    "allowMixedContent": false
+  }
+}

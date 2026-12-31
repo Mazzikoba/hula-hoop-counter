@@ -524,6 +524,9 @@ const avatar=(p,sz=28)=>`<span class="av" style="width:${sz}px;height:${sz}px;fo
 function famBests(k){return profs.map(p=>({p,v:hist.filter(r=>pidOf(r)===p.id&&exOf(r)===k).reduce((m,r)=>Math.max(m,r.count),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);}
 const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER;
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+/* 안드로이드 앱(Capacitor)으로 실행 중인지 */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const NP=n=>NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null;
 const AC='#c8ff2e';
 const icL=(d,w=4.8,c='currentColor')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const icF=d=>`<path d="${d}" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>`;
@@ -626,7 +629,7 @@ function tone(f1,f2,d,vol=.18,delay=0,type='sine'){
 const sTick=()=>tone(1800,1600,.045,.14,0,'triangle');
 const sTen=()=>{tone(1320,1320,.09,.16);tone(1760,1760,.14,.16,.08);};
 const sEnd=()=>{tone(880,880,.12,.16);tone(1175,1175,.12,.16,.12);tone(1760,1760,.22,.16,.24);};
-function buzz(ms){if(S.snd&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
+function buzz(ms){if(!S.snd)return;const H=NP('Haptics');if(H){try{H.vibrate({duration:Array.isArray(ms)?ms.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0):ms});}catch(e){}return;}if(navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
 async function keepAwake(on){try{if(on&&'wakeLock' in navigator&&!wake)wake=await navigator.wakeLock.request('screen');if(!on&&wake){await wake.release();wake=null;}}catch(e){}}
 
 function coach(msg,ms){const c=$('hx-coach');c.textContent=msg;delete c.dataset.k;c.classList.toggle('top',!!document.querySelector('.sheet.on'));c.classList.add('on');clearTimeout(coachT);if(ms)coachT=setTimeout(()=>c.classList.remove('on'),ms);}
@@ -659,6 +662,7 @@ let poseErr='',poseInfo='',modelBuf=null,poseTries=0;
 async function getModel(){
   if(modelBuf)return modelBuf;
   let err='';
+  if(NATIVE)try{const r=await fetch('models/pose_landmarker_lite.task');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b.length>100000){modelBuf=b;return modelBuf;}}}catch(e){}
   for(let i=0;i<3;i++){
     try{const r=await fetch(MODEL,{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
       modelBuf=new Uint8Array(await r.arrayBuffer());if(modelBuf.length<100000)throw new Error('파일 손상');return modelBuf;}
@@ -1145,7 +1149,9 @@ else{const lp=()=>{frame();requestAnimationFrame(lp);};requestAnimationFrame(lp)
 
 /* ---------- 음성 코치 ---------- */
 function say(text){
-  if(!S.voice||!('speechSynthesis' in window))return;
+  if(!S.voice)return;
+  const TT=NP('TextToSpeech');if(TT){try{TT.stop().catch(()=>{}).finally(()=>TT.speak({text,lang:'ko-KR',rate:1.05,pitch:1.0,volume:1.0,category:'playback'}).catch(()=>{}));}catch(e){}return;}
+  if(!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=1.08;u.volume=1;
     const vs=speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang));if(vs.length)u.voice=vs[0];speechSynthesis.speak(u);}catch(e){}
 }
@@ -1203,9 +1209,14 @@ function recReady(){
   else box.innerHTML='';
 }
 function recFile(){const ext=recBlob.type.includes('mp4')?'mp4':'webm';return new File([recBlob],'countup-'+new Date().toISOString().slice(0,10)+'-'+Date.now()%100000+'.'+ext,{type:recBlob.type});}
-async function recShare(){if(!recBlob)return;const f=recFile();
+async function recNative(save){const FS=NP('Filesystem'),SH=NP('Share');if(!FS||!SH)return false;
+  try{const f=recFile(),b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(recBlob);});
+    const w=await FS.writeFile({path:f.name,data:b64,directory:'CACHE'});
+    await SH.share({title:'COUNTUP 운동 기록',dialogTitle:save?'영상 저장할 곳 고르기':'영상 공유하기',files:[w.uri]});}catch(e){if(!/cancel/i.test(String(e&&e.message)))coach('영상을 내보내지 못했어요',2200);}
+  return true;}
+async function recShare(){if(!recBlob)return;if(await recNative(false))return;const f=recFile();
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'COUNTUP 운동 기록'});}catch(e){}}else recSave();}
-function recSave(){if(!recBlob)return;const a=document.createElement('a');a.href=recUrl;a.download=recFile().name;document.body.appendChild(a);a.click();a.remove();coach('영상을 저장했어요',1800);}
+async function recSave(){if(!recBlob)return;if(NATIVE){if(!await recNative(true))coach('영상을 저장하지 못했어요',2000);return;}const a=document.createElement('a');a.href=recUrl;a.download=recFile().name;document.body.appendChild(a);a.click();a.remove();coach('영상을 저장했어요',1800);}
 
 /* ---------- 모드 (자유 · 타이머 · 대결) ---------- */
 const WEB_ALL_FREE=true; /* 웹 버전은 모든 기능 무료. 앱 빌드에서 false로 바꾸고 광고 제거 결제와 연결 */
@@ -1668,6 +1679,7 @@ function gLoad(k){const g=GD[k];if(!g||!g.img)return;
 let rotSkip=false;
 const isLand=()=>matchMedia('(orientation: landscape)').matches;
 async function orient(land){
+  const SO=NP('ScreenOrientation');if(SO){try{await SO.lock({orientation:land?'landscape':'portrait'});}catch(e){}updRot();return;}
   try{if(land&&S.fs!==false&&!isApp()&&!fsEl()){const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq)await rq.call(el,{navigationUI:'hide'});}}catch(e){}
   try{const o=screen.orientation;if(o&&o.lock)await o.lock(land?'landscape':'portrait');}catch(e){}
   updRot();}
@@ -1675,10 +1687,10 @@ function updRot(){const r=$('hx-rot');if(!r)return;r.hidden=!(runMode==='duel'&&
 matchMedia('(orientation: landscape)').addEventListener('change',()=>{updRot();setTimeout(()=>{try{fit();}catch(e){}},300);});
 $('hx-rotSkip').addEventListener('click',()=>{rotSkip=true;updRot();});
 /* ---------- 전체 화면 고정 ---------- */
-const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isApp=()=>NATIVE||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function lockOri(){try{const o=screen.orientation;if(o&&o.lock)o.lock(runMode==='duel'&&mode?'landscape':'portrait').catch(()=>{});}catch(e){}}
-function goFS(){if(S.fs===false)return;if(isApp()){lockOri();return;}if(fsEl())return;
+function goFS(){if(NATIVE)return;if(S.fs===false)return;if(isApp()){lockOri();return;}if(fsEl())return;
   const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return;
   try{const p=rq.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(lockOri).catch(()=>{});}catch(e){}}
 function exitFS(){try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(fsEl()&&x)x.call(document);}catch(e){}}
@@ -1686,7 +1698,8 @@ document.addEventListener('click',e=>{if(e.target.closest('#hx-recBox,input,labe
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('hx-bInstall').hidden=false;});
 $('hx-bInstall').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice;}catch(e){}instEv=null;$('hx-bInstall').hidden=true;});
 window.addEventListener('appinstalled',()=>{$('hx-bInstall').hidden=true;coach('홈 화면에 COUNTUP 앱이 추가됐어요',2600);});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(NATIVE){const SO=NP('ScreenOrientation');if(SO)SO.lock({orientation:'portrait'}).catch(()=>{});const r=document.getElementById('hx-cFs');if(r&&r.closest('.ro'))r.closest('.ro').hidden=true;}
+else if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTimeout(()=>{Object.keys(GD).forEach(gLoad);window._dogPre=['wave','cheer','thumb','fight','worry','trophy','crown','sleep'].map(n=>{const im=new Image();im.src=DOG(n);return im;}).concat(['f_worry','f_happy'].map(n=>{const im=new Image();im.src='img/dog/'+n+'.webp?v=1';return im;}));},1200);
 function openGuide(k,after){
   gKey=k;gAfter=after||null;const g=GD[k],e=EX[k];
