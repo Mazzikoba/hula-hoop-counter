@@ -293,6 +293,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div class="ro"><div><b>사운드·진동</b><small>1회마다 알림, 10회마다 강조</small></div><input type="checkbox" class="tsw" id="hx-cSnd"></div>
 <div class="ro"><div><b>박자 필터</b><small>평소 박자보다 지나치게 빠른 신호는 세지 않음</small></div><input type="checkbox" class="tsw" id="hx-cRhy"></div>
 <div class="ro"><div><b>음성 코치</b><small>10회마다, 남은 시간, 기록 돌파를 말로 알려 줘요</small></div><input type="checkbox" class="tsw" id="hx-cVoice"></div>
+<div class="ro"><div><b>턱걸이 정자세만 세기</b><small>팔을 끝까지 펴고 내려와야 다음 회로 세요</small></div><input type="checkbox" class="tsw" id="hx-cPlStrict"></div>
 <div class="ro"><div><b>자세 코치</b><small>자세가 흐트러지면 화면과 목소리로 바로잡아 줘요</small></div><input type="checkbox" class="tsw" id="hx-cFcoach"></div>
 <div class="ro"><div><b>화면 효과</b><small>움직임 빛 꼬리, 1회마다 반짝임, 10회마다 폭죽</small></div><input type="checkbox" class="tsw" id="hx-cFx"></div>
 <div class="ro"><div><b>기록 영상 만들기</b><small>숫자가 들어간 영상을 만들어 공유할 수 있어요</small></div><input type="checkbox" class="tsw" id="hx-cRec"></div>
@@ -509,7 +510,7 @@ const $=id=>document.getElementById(id.startsWith('hx-')?id:'hx-'+id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
 const LS={get(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x));}catch(e){}}};
-const S=Object.assign({tol:22,pose:true,rhy:true,auto:true,autoSec:3,cd:true,snd:true,dbg:false,voice:true,fx:true,rec:true,tLen:60,fcoach:true,gseen:{},fs:true},LS.get('hoop.set.v2',{}));
+const S=Object.assign({tol:22,pose:true,rhy:true,auto:true,autoSec:3,cd:true,snd:true,dbg:false,voice:true,fx:true,rec:true,tLen:60,fcoach:true,gseen:{},fs:true,plStrict:true},LS.get('hoop.set.v2',{}));
 let tgt=LS.get('hoop.color.v2',null);
 let hist=LS.get('hoop.hist.v2',[]);
 const PCOL=['#c8ff2e','#5ac8fa','#ff9f0a','#ff6482','#bf5af2','#30d158','#ffd60a','#64d2ff'];
@@ -572,7 +573,18 @@ pushup: icH(9.4,25.4)
   + icL('M30 32.6 42 35.6',5)
   + icL('M14.6 30.2 18.6 35.6 14 39.6',4.4)
   + icL('M5 41.6h38',2,icW).replace('/>',' opacity=".35"/>')
-  + icL('M25 8.4v13.4',2.4,icW)+icL('M21.6 11.6 25 8.2l3.4 3.4',2.4,icW)+icL('M21.6 18.6 25 22l3.4-3.4',2.4,icW)
+  + icL('M25 8.4v13.4',2.4,icW)+icL('M21.6 11.6 25 8.2l3.4 3.4',2.4,icW)+icL('M21.6 18.6 25 22l3.4-3.4',2.4,icW),
+pullup: icL('M5 13.6h38',2.8,icW)
+  + icH(24,8.2)
+  + icL('M24 18.6V31',8.6)
+  + icL('M14.6 13.6 17.4 21 21.4 19.4',4.2)+icL('M33.4 13.6 30.6 21 26.6 19.4',4.2)
+  + icL('M22.2 31.4 21.4 42.4',5)+icL('M25.8 31.4 26.6 42.4',5),
+hang: icL('M5 7.6h38',2.8,icW)
+  + icL('M17.4 7.6 19.6 19.6',4.2)+icL('M30.6 7.6 28.4 19.6',4.2)
+  + icH(24,15.4)
+  + icL('M24 21.6V33.4',8.6)
+  + icL('M22.2 33.8 21.8 43.4',5)+icL('M25.8 33.8 26.2 43.4',5)
+  + `<circle cx="38.6" cy="33.6" r="5.6" fill="none" stroke="${icW}" stroke-width="2.3"/>`+icL('M38.6 33.6v-3.2',2.1,icW)
 };
 
 
@@ -584,7 +596,9 @@ const EX={
   knee:{name:'무릎 높이 뛰기',unit:'회',rate:'회/분',rateL:'회/분',gap:180,tip:'정면 · 머리부터 발끝까지'},
   lunge:{name:'런지',unit:'회',rate:'회/분',rateL:'회/분',gap:700,tip:'옆이나 정면 · 머리부터 발끝까지'},
   burpee:{name:'버피',unit:'회',rate:'회/분',rateL:'회/분',gap:1200,tip:'옆 · 엎드렸을 때도 전신이 보이게'},
-  pushup:{name:'팔굽혀펴기',unit:'회',rate:'회/분',rateL:'회/분',gap:700,tip:'옆 · 엎드렸을 때 머리부터 발끝까지'}
+  pushup:{name:'팔굽혀펴기',unit:'회',rate:'회/분',rateL:'회/분',gap:700,tip:'옆 · 엎드렸을 때 머리부터 발끝까지'},
+  pullup:{name:'턱걸이',unit:'회',rate:'회/분',rateL:'회/분',gap:900,tip:'정면 2.5m · 봉 잡은 손부터 발끝까지',solo:1},
+  hang:{name:'매달리기',unit:'초',rate:'',rateL:'',gap:0,tip:'정면 2.5m · 봉 잡은 손부터 발끝까지',solo:1,time:1}
 };
 let ex=EX[S.ex]?S.ex:'hoop';
 const poseOn=()=>ex!=='hoop'||S.pose;
@@ -800,6 +814,44 @@ function poseStep(i){
     if(r>UP){if(D.st===-1){ev=cross(i,t);if(ev===1&&D.ext!=null)D.form.push(clamp((UP-D.ext)/RNG,0,1));D.ext=null;}D.st=1;}
     else{if(r<DN)D.st=-1;if(D.st===-1)D.ext=Math.min(D.ext==null?r:D.ext,r);}
     sv=r-(UP+DN)/2;th=(UP-DN)/2;
+  }else if(ex==='pullup'||ex==='hang'){
+    const vs=k=>Q(k).vis;
+    if(!(vs(11)>.4&&vs(12)>.4)||vs(0)<.3)return bad();
+    const wv=[15,16].filter(k=>vs(k)>.3),wrY=wv.length?wv.reduce((a,k)=>a+Q(k).y,0)/wv.length:null,shY=msy,nose=Q(0);
+    const handsUp=wrY!=null&&wrY<Math.min(nose.y,shY)-.015;
+    if(ex==='pullup'){
+      const grip=wrY!=null&&wrY<shY+L*.15&&wrY<mhy-L*.5;
+      if(!grip){if(t-D.lastValid>1500)D.st=0;D.valid=false;if(i===0)pushSig(null,0,0);return;}
+      D.bar=D.bar==null?wrY:D.bar*.92+wrY*.08;
+      const mouthY=vs(9)>.4&&vs(10)>.4?(Q(9).y+Q(10).y)/2:nose.y+L*.12;
+      const ext=(shY-D.bar)/L;D.emax=Math.max(ext,(D.emax||ext)*Math.exp(-dt/15000));const r=ext/Math.max(.05,D.emax);
+      const top=mouthY<=D.bar+L*.03,full=r>.86,low=S.plStrict===false?r>.6:full;
+      D.swMin=Math.min(D.swMin==null?mhx:D.swMin,mhx);D.swMax=Math.max(D.swMax==null?mhx:D.swMax,mhx);
+      if(top){
+        if(D.st===-1){ev=cross(i,t);if(ev===1){D.form.push(clamp(((D.rmax||1)-.6)/.3,0,1)*.6+clamp((D.bar-mouthY)/(L*.15)+.5,0,1)*.4);
+          plCue(i,['pl_kip','pl_top','pl_ext'],(D.swMax-D.swMin)/L>.4?['pl_kip']:[]);}}
+        else if(D.st===1&&D.part&&S.plStrict!==false)plCue(i,['pl_ext'],['pl_ext']);
+        D.st=1;D.part=false;D.pulled=false;D.near=9;D.rmax=0;D.swMin=D.swMax=mhx;
+      }else{
+        if(low){if(D.st===-1&&D.pulled&&D.near<.35)plCue(i,['pl_top'],['pl_top']);D.st=-1;D.pulled=false;D.near=9;}
+        else{if(D.st===1&&r>.55)D.part=true;
+          if(D.st===-1){if(r<.6)D.pulled=true;D.near=Math.min(D.near==null?9:D.near,(mouthY-D.bar)/L);}}
+        D.rmax=Math.max(D.rmax||0,r);
+      }
+      sv=(.7-r)*2.4;th=.5;
+    }else{
+      const ank=[27,28].filter(k=>vs(k)>.4),ankY=ank.length?Math.max(...ank.map(k=>Q(k).y)):null;
+      if(!handsUp&&ankY!=null)D.floor=D.floor==null?ankY:D.floor*.85+ankY*.15;
+      const off=ankY==null||D.floor==null?true:ankY<D.floor-.018;
+      const raw=handsUp&&off;if(raw!==D.hraw){D.hraw=raw;D.hrT=t;}
+      if(t-D.hrT>(raw?250:450)&&raw!==!!D.hang){D.hang=raw;hangEdge(i,raw,D.hrT);}
+      if(D.hang){const H=D.hg||(D.hg={n:0,good:0,shT:0,xs:[]});H.n++;
+        const ears=[7,8].filter(k=>vs(k)>.4);if(ears.length){const ey=ears.reduce((a,k)=>a+Q(k).y,0)/ears.length,gap=(shY-ey)/L;
+          if(gap>.22){H.good++;H.shT=0;}else{H.shT+=dt;if(H.shT>1800){plCue(i,['hg_sh'],['hg_sh']);H.shT=-4000;}}}else H.good++;
+        H.xs.push(mhx);if(H.xs.length>45)H.xs.shift();
+        if(H.xs.length>=30){const mn=Math.min(...H.xs),mx=Math.max(...H.xs);if((mx-mn)/L>.35&&t-(H.swT||0)>6000){H.swT=t;H.sw=(H.sw||0)+1;plCue(i,['hg_sway'],['hg_sway']);}}}
+      sv=D.hang?.8:-.8;th=.5;
+    }
   }else if(ex==='pushup'){
     /* 옆·정면 모두: ① 팔꿈치 각도 ② 손목 대비 어깨 높이(최대값 기준 비율)를 합쳐 판단 */
     const asp=(v.videoWidth||9)/(v.videoHeight||16),vs=k=>L0[k].vis;
@@ -914,7 +966,8 @@ function beginSess(){
   pbNow=myHist().filter(r=>exOf(r)===ex).reduce((m,r)=>Math.max(m,r.count),0);pbSaid=false;
   phase=sess.timed?'on':'wait';
   keepAwake(true);setGo();applyMode();
-  if(sess.timed)coachOff();else coach('첫 '+(ex==='hoop'?'회전':'동작')+'이 감지되면 기록이 시작됩니다',0);
+  if(sess.timed)coachOff();else coach(ex==='hang'?'봉을 잡고 발을 떼면 시간이 흘러요':'첫 '+(ex==='hoop'?'회전':'동작')+'이 감지되면 기록이 시작됩니다',0);
+  P.forEach(p=>{p.det.hang=false;p.det.hraw=false;p.det.hg=null;});
   if(mode==='file')v.play().catch(()=>{});
   recStart();
 }
@@ -962,11 +1015,12 @@ function finish(){
   const recs=P.map((p,i)=>{
     const dur=s.timed?Math.min(s.len,T-s.T0)/1000:(p.count>1?(p.tLast-p.t0)/1000:0);
     const avg=s.timed?(dur>0?p.count/dur*60:0):(dur>0?(p.count-1)/dur*60:0);
-    let steady=0;if(p.ivs.length>=3){const m=p.ivs.reduce((a,b)=>a+b,0)/p.ivs.length,sd=Math.sqrt(p.ivs.reduce((a,b)=>a+(b-m)**2,0)/p.ivs.length);steady=clamp(Math.round(100*(1-sd/m)),0,100);}
+    let steady=0;if(ex==='hang')steady=p.det.hsteady!=null?p.det.hsteady:0;else if(p.ivs.length>=3){const m=p.ivs.reduce((a,b)=>a+b,0)/p.ivs.length,sd=Math.sqrt(p.ivs.reduce((a,b)=>a+(b-m)**2,0)/p.ivs.length);steady=clamp(Math.round(100*(1-sd/m)),0,100);}
     const fm=p.det.form.length?Math.round(100*p.det.form.reduce((a,b)=>a+b,0)/p.det.form.length):null;
     const score=p.count<3?null:Math.round(fm==null?steady:steady*.5+fm*.5);
+    const avgV=ex==='hang'?0:avg,maxV=ex==='hang'?0:p.max;
     let ser=p.series;if(ser.length>240){const k=ser.length/240;ser=Array.from({length:240},(_,j)=>ser[Math.floor(j*k)]);}
-    return {id:Date.now()+i,ts:Date.now(),ex,pid:p.pid,mode:runMode,len:s.timed?tLen:0,count:p.count,dur:+dur.toFixed(1),avg:Math.round(avg),max:Math.round(p.max),steady,form:fm,score,series:ser,cues:i===0&&runMode!=='duel'?Object.assign({},s.cues||{}):undefined,kcal:null};
+    return {id:Date.now()+i,ts:Date.now(),ex,pid:p.pid,mode:runMode,len:s.timed?tLen:0,count:ex==='hang'?Math.round(p.count*10)/10:p.count,dur:+dur.toFixed(1),avg:Math.round(avgV),max:Math.round(maxV),steady,form:fm,score,series:ser,cues:i===0&&runMode!=='duel'?Object.assign({},s.cues||{}):undefined,kcal:null};
   });
   recs.forEach(r=>{const pp=r.pid&&profs.find(x=>x.id===r.pid);if(pp&&pp.kg>0)r.kcal=Math.round(kcalOf(r,pp)*10)/10;});
   if(runMode==='duel'){recs[0].vs={pid:recs[1].pid,name:pName(P[1]),count:recs[1].count};recs[1].vs={pid:recs[0].pid,name:pName(P[0]),count:recs[0].count};}
@@ -994,6 +1048,11 @@ function hud(){
       if(sec<=10&&sec>0&&!s.said[sec]){s.said[sec]=1;if(sec===10)say('10초 남았어요');else if(sec<=3)tone(880,880,.08,.15);}
       if(rem<=0){finish();return;}
     }else if(phase==='on')$('hx-tTime').textContent=mmss((t-s.T0)/1000);
+    if(ex==='hang'&&phase==='on'&&p0&&p0.t0){const sec=(t-p0.t0)/1000;p0.count=sec;$('hx-count').textContent=sec.toFixed(1);$('hx-tCur').textContent='–';$('hx-tAvg').textContent='–';
+      const k=Math.floor(sec/10);if(k>0&&!s.said['h'+k]){s.said['h'+k]=1;sTen();buzz(22);say(k*10+'초!'+(k===1?' 좋아요':' 버텨요'));}
+      if(pbNow>0&&!s.said.near&&sec>=pbNow-5&&sec<pbNow){s.said.near=1;coach('최고 기록까지 5초!',1600);}
+      if(pbNow>0&&!pbSaid&&sec>pbNow){pbSaid=true;coach('최고 기록 돌파!',1800);setTimeout(()=>say('최고 기록 돌파!'),300);}
+      return;}
     if(phase==='on'&&p0&&runMode!=='duel'){
       const idle=t-(p0.tLast||s.T0),mi=p0.ivs.length?med(p0.ivs.slice(-5)):0;
       $('hx-tCur').textContent=p0.cur&&p0.tLast&&idle<Math.max(1500,mi*2.2)?Math.round(p0.cur):'–';
@@ -1020,7 +1079,7 @@ function hud(){
 /* ---------- 오버레이 · 효과 ---------- */
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
 const JOINTS=[0,11,12,13,14,15,16,23,24,25,26,27,28];
-const KEYJ={jack:[15,16],squat:[25,26],rope:[23,24],knee:[25,26],lunge:[23,24],burpee:[11,12],pushup:[13,14]};
+const KEYJ={pullup:[0,15,16],hang:[15,16],jack:[15,16],squat:[25,26],rope:[23,24],knee:[25,26],lunge:[23,24],burpee:[11,12],pushup:[13,14]};
 let parts=[];
 function burstAt(i,big){
   if(!S.fx||!v.videoWidth)return;const D=P[i]&&P[i].det;if(!D)return;
@@ -1155,6 +1214,7 @@ const LIM={duelPerDay:3,profiles:2};
 function canDuel(){if(isPro())return true;const tk=dayKey(Date.now());const n=hist.filter(r=>r.mode==='duel'&&pidOf(r)===pid&&dayKey(r.ts)===tk).length;if(n>=LIM.duelPerDay){coach('무료 버전은 대결 하루 '+LIM.duelPerDay+'번 · 광고 제거 시 무제한',3000);return false;}return true;}
 function applyMode(){
   const idle=phase==='idle'&&!picking&&!!mode;
+  {const solo=!!EX[ex].solo,mb=$('hx-modes');mb.querySelector('[data-m="duel"]').hidden=solo;mb.querySelector('[data-m="timer"]').hidden=!!EX[ex].time;}
   $('hx-modes').hidden=!idle;
   $('hx-modes').querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===runMode));
   $('hx-mLen').hidden=runMode==='free';$('hx-mLen').textContent=mmss(tLen);
@@ -1190,14 +1250,15 @@ $('hx-modes').addEventListener('click',e=>{const b=e.target.closest('button');if
 /* ---------- 미션 · 연속 기록 · 배지 ---------- */
 const BADGES=[{id:'first',name:'첫 운동',d:'첫 기록'},{id:'goal',name:'목표 달성',d:'하루 목표 채우기'},{id:'s3',name:'3일 연속',d:'3일 연속 운동'},{id:'s7',name:'7일 연속',d:'7일 연속 운동'},{id:'k1',name:'누적 1,000',d:'지금까지 1,000회'},{id:'c100',name:'한 번에 100',d:'한 세션 100회'},{id:'all',name:'모든 종목',d:'7가지 도전'},{id:'top',name:'가족 1위',d:'한 종목 1위'}];
 const goalOf=id=>prof(id).goal||100;
-function dayTotals(id){const m={};hist.forEach(r=>{if(pidOf(r)!==id)return;const k=dayKey(r.ts);m[k]=(m[k]||0)+r.count;});return m;}
+const isRep=r=>!EX[exOf(r)]||!EX[exOf(r)].time;
+function dayTotals(id){const m={};hist.forEach(r=>{if(pidOf(r)!==id)return;const k=dayKey(r.ts);m[k]=(m[k]||0)+(isRep(r)?r.count:1e-6);});return m;}
 function streakOf(id){const m=dayTotals(id),d=new Date();d.setHours(0,0,0,0);if(!m[dayKey(d)])d.setDate(d.getDate()-1);let s=0;while(m[dayKey(d)]){s++;d.setDate(d.getDate()-1);}return s;}
 function maxStreak(id){const ts=Object.keys(dayTotals(id)).map(k=>{const [y,mo,da]=k.split('-').map(Number);return new Date(y,mo,da).getTime();}).sort((a,b)=>a-b);let best=0,cur=0,prev=null;ts.forEach(x=>{cur=prev!=null&&Math.round((x-prev)/864e5)===1?cur+1:1;best=Math.max(best,cur);prev=x;});return best;}
 function badgeSet(id){
   const H=hist.filter(r=>pidOf(r)===id),s=new Set();if(H.length)s.add('first');
   if(Object.values(dayTotals(id)).some(x=>x>=goalOf(id)))s.add('goal');
   const ms=maxStreak(id);if(ms>=3)s.add('s3');if(ms>=7)s.add('s7');
-  if(H.reduce((a,r)=>a+r.count,0)>=1000)s.add('k1');if(H.some(r=>r.count>=100))s.add('c100');
+  if(H.filter(isRep).reduce((a,r)=>a+r.count,0)>=1000)s.add('k1');if(H.some(r=>isRep(r)&&r.count>=100))s.add('c100');
   if(Object.keys(EX).every(k=>H.some(r=>exOf(r)===k)))s.add('all');
   if(profs.length>1&&Object.keys(EX).some(k=>{const fb=famBests(k);return fb.length>1&&fb[0].p.id===id;}))s.add('top');
   return s;
@@ -1220,7 +1281,7 @@ function bindMission(root){
 
 /* ---------- 소모 칼로리 (2024 Compendium of Physical Activities MET 기준) ---------- */
 function metOf(k,rate){rate=rate||0;
-  switch(k){case 'hoop':return 4.0;case 'rope':return rate>=100?11.0:8.8;case 'jack':return 7.5;case 'burpee':return 7.5;case 'knee':return 7.5;
+  switch(k){case 'pullup':return 7.5;case 'hang':return 2.8;case 'hoop':return 4.0;case 'rope':return rate>=100?11.0:8.8;case 'jack':return 7.5;case 'burpee':return 7.5;case 'knee':return 7.5;
     case 'pushup':return rate>=25?7.5:3.8;case 'squat':case 'lunge':return rate>=20?6.5:3.8;}return 4.0;}
 function kcalOf(r,p){p=p||prof(pidOf(r));const kg=p&&p.kg>0?p.kg:60;let met=metOf(exOf(r),r.avg);
   /* 키·나이·성별이 있으면 기초대사량(미플린 공식)으로 보정 */
@@ -1268,7 +1329,7 @@ $('hx-bFile2').addEventListener('click',()=>{renderExList(true);openSheet('shEx'
 
 /* ---------- 설정 ---------- */
 const saveS=()=>LS.set('hoop.set.v2',S);
-[['cPose','pose'],['cRhy','rhy'],['cAuto','auto'],['cCd','cd'],['cSnd','snd'],['cDbg','dbg'],['cVoice','voice'],['cFx','fx'],['cRec','rec'],['cFcoach','fcoach'],['cFs','fs']].forEach(([id,k])=>{
+[['cPose','pose'],['cRhy','rhy'],['cAuto','auto'],['cCd','cd'],['cSnd','snd'],['cDbg','dbg'],['cVoice','voice'],['cFx','fx'],['cRec','rec'],['cFcoach','fcoach'],['cFs','fs'],['cPlStrict','plStrict']].forEach(([id,k])=>{
   const el=$(id);el.checked=!!S[k];el.addEventListener('change',()=>{S[k]=el.checked;saveS();if(k==='fs'){if(S.fs)goFS();else exitFS();}if(k==='pose'&&S.pose&&mode)initPose();if(k==='pose'&&!S.pose)lm=null;poseUI();});});
 $('hx-bPoseRetry').addEventListener('click',()=>{poseTries=0;poseState='off';modelBuf=null;initPose();});
 [['sTol','oTol','tol',x=>x],['sAuto','oAuto','autoSec',x=>x+'초']].forEach(([id,o,k,fmt])=>{
@@ -1301,10 +1362,11 @@ function showResult(r,nb,fromHist){
   const W=Math.max(260,Math.min(588,($('hx-shRes').clientWidth||360)-32));
   const rx=fromHist?null:reactOf(r,nb);
   $('hx-resBody').innerHTML=`<div class="rh">${nb?'<span class="pb">개인 최고 기록</span><br>':''}<div class="n num">${r.count}</div><div class="u">${esc(prof(pidOf(r)).name)} · ${EX[exOf(r)].name} · ${EX[exOf(r)].unit}${r.mode==='timer'?' · '+mmss(r.len)+' 타이머':''}</div>${r.vs?`<div class="rk">${r.count>r.vs.count?'승리':r.count<r.vs.count?'패배':'무승부'} · vs ${esc(r.vs.name)} ${r.vs.count}</div>`:rankLine(r)}${kcalChip(r)}</div>
-  ${rx?`<div class="rdog"><img src="${DOG(rx.p)}" alt=""><div class="bub">${rx.t}</div></div>`:''}<div class="kg"><div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>평균 속도</span></div>
-  <div><b class="num">${r.max||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>최고 속도</span></div><div><b class="sc"><span class="num">${grade(r.score)}</span><i>${r.score!=null?r.score+'점':''}</i></b><span>동작 점수${r.score!=null?' · 리듬 '+r.steady+(r.form!=null?' · 자세 '+r.form:''):''}</span></div></div>
+  ${rx?`<div class="rdog"><img src="${DOG(rx.p)}" alt=""><div class="bub">${rx.t}</div></div>`:''}<div class="kg">${EX[exOf(r)].time?(()=>{const b=hist.filter(x=>pidOf(x)===pidOf(r)&&exOf(x)===exOf(r)).reduce((m,x)=>Math.max(m,x.count),0);return `<div><b class="num">${durTxt(r.dur)}</b><span>매달린 시간</span></div><div><b class="num">${b}<small style="font-size:13px;color:#9a9aa1"> 초</small></b><span>내 최고 기록</span></div>
+  <div><b class="num">${r.form!=null?r.form:'–'}<small style="font-size:13px;color:#9a9aa1"> %</small></b><span>어깨 자세 유지</span></div>`;})():`<div><b class="num">${durTxt(r.dur)}</b><span>운동 시간</span></div><div><b class="num">${r.avg||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>평균 속도</span></div>
+  <div><b class="num">${r.max||'–'}<small style="font-size:13px;color:#9a9aa1"> ${EX[exOf(r)].rate}</small></b><span>최고 속도</span></div>`}<div><b class="sc"><span class="num">${grade(r.score)}</span><i>${r.score!=null?r.score+'점':''}</i></b><span>동작 점수${r.score!=null?(EX[exOf(r)].time?' · 안정 ':' · 리듬 ')+r.steady+(r.form!=null?' · 자세 '+r.form:''):''}</span></div></div>
   ${coachCard(r)}
-  <div class="cc"><div class="ch" style="margin:0 2px 6px"><h3 style="margin:0">속도 변화</h3>${r.avg?`<span>┈ 평균 ${r.avg} ${EX[exOf(r)].rate}</span>`:''}</div>${chart(r.series,r.avg,W)}</div>
+  ${EX[exOf(r)].time?'':`<div class="cc"><div class="ch" style="margin:0 2px 6px"><h3 style="margin:0">속도 변화</h3>${r.avg?`<span>┈ 평균 ${r.avg} ${EX[exOf(r)].rate}</span>`:''}</div>${chart(r.series,r.avg,W)}</div>`}
   ${fromHist?'':'<div id="hx-recBox"></div>'}
   <div class="acts">${fromHist?`<button class="danger" id="hx-rDel">기록 삭제</button><button id="hx-rBack">목록으로</button>`:`<button id="hx-rHist">기록 보기</button><button class="a" id="hx-rDone">완료</button>`}</div>`;
   openSheet('shRes');if(!fromHist)recReady();
@@ -1341,7 +1403,7 @@ function stats(){
   const H=myHist(),best=H.reduce((m,r)=>Math.max(m,r.count),0),bestR=H.reduce((m,r)=>Math.max(m,r.avg||0),0),tk=dayKey(Date.now());
   const td=H.filter(r=>dayKey(r.ts)===tk);
   const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dayKey(d);week.push({d,td:i===0,sum:H.filter(r=>dayKey(r.ts)===k).reduce((a,r)=>a+r.count,0)});}
-  return {best,bestR,td,tdSum:td.reduce((a,r)=>a+r.count,0),tdDur:td.reduce((a,r)=>a+r.dur,0),tdKcal:td.reduce((a,r)=>a+(r.kcal!=null?r.kcal:kcalOf(r)),0),week};
+  return {best,bestR,td,tdSum:td.filter(isRep).reduce((a,r)=>a+r.count,0),tdDur:td.reduce((a,r)=>a+r.dur,0),tdKcal:td.reduce((a,r)=>a+(r.kcal!=null?r.kcal:kcalOf(r)),0),week};
 }
 function weekHTML(w){const mx=Math.max(1,...w.map(x=>x.sum));
   return `<div class="week">${w.map(x=>`<div class="wk${x.td?' td':''}"><b class="num">${x.sum||''}</b><i style="height:${Math.max(3,x.sum/mx*78)}px"></i><em>${x.td?'오늘':DOW[x.d.getDay()]}</em></div>`).join('')}</div>`;}
@@ -1402,7 +1464,9 @@ function applyEx(){
   $('hx-bPick').style.visibility=ex==='hoop'?'visible':'hidden';
   $('hx-tCurL').textContent='현재 '+EX[ex].rateL;$('hx-tAvgL').textContent='평균 '+EX[ex].rateL;
 }
-function setEx(k){ex=k;S.ex=k;LS.set('hoop.set.v2',S);resetDet();setPick(false);applyEx();if(mode&&poseOn())initPose();}
+function setEx(k){ex=k;S.ex=k;LS.set('hoop.set.v2',S);
+  if((EX[k].solo&&runMode==='duel')||(EX[k].time&&runMode==='timer')){runMode='free';S.runMode='free';LS.set('hoop.set.v2',S);orient(false);if(pose)try{pose.setOptions({numPoses:1});}catch(e){}}
+  resetDet();setPick(false);applyEx();if(mode&&poseOn())initPose();}
 let exThen=null;
 function renderExList(file){
   const b=bests();
@@ -1457,6 +1521,18 @@ const GD={
     bad:['허리가 처지거나 엉덩이가 들리기','조금만 내려갔다 올라오기','팔꿈치를 옆으로 너무 벌리기'],
     cam:'폰을 옆에서 2m쯤 떨어져 바닥 가까이 세워요. 엎드렸을 때 머리부터 발끝까지 보여야 해요.',
     easy:'힘들면 무릎을 바닥에 대고 해도 세어요.'},
+  pullup:{view:'front',fixed:1,img:[1,2,3,2].map(i=>'img/dog/pullup'+i+'.webp?v=1'),
+    ik:[{h:960,c:'팔 쭉 펴고 매달리기',s:1},{h:480,c:'팔꿈치를 당겨 올라가기',s:2},{h:1020,c:'턱을 봉 위로!',s:3},{h:720,c:'천천히 내려와 팔 펴기',s:4}],
+    steps:['봉을 어깨너비보다 조금 넓게 잡고 팔을 쭉 펴서 매달려요','어깨를 내리고 팔꿈치를 옆구리 쪽으로 당기며 올라가요','턱이 봉 위로 올라가면 1회예요','천천히 내려와 팔을 끝까지 펴요. 끝까지 펴야 다음 회로 세요'],
+    bad:['몸을 크게 흔들어 반동 쓰기','턱이 봉에 못 미치기','팔을 덜 펴고 다시 올라가기'],
+    cam:'폰을 철봉 정면 2.5~3m 앞, 허리 높이에 세워요. 봉을 잡은 손부터 발끝까지 화면에 들어와야 해요. 시작 전에 봉이 단단히 고정됐는지 꼭 확인하세요.',
+    easy:'처음엔 의자에 발을 살짝 올리거나 밴드를 걸고 해도 똑같이 세요. 정자세만 세기는 설정에서 끌 수 있어요.'},
+  hang:{view:'front',fixed:1,img:[1,2,3].map(i=>'img/dog/hang'+i+'.webp?v=1'),
+    ik:[{h:960,c:'봉을 잡아요',s:1},{h:1680,c:'발을 떼고 버텨요',s:2},{h:960,c:'손을 놓고 착지!',s:3}],
+    steps:['봉을 어깨너비로 잡아요','발을 바닥에서 떼면 시간이 자동으로 흘러요','어깨를 귀에서 멀리 내리고 몸은 곧게 버텨요','손을 놓거나 발이 바닥에 닿으면 기록이 끝나요'],
+    bad:['어깨를 귀까지 올리고 축 늘어지기','몸을 앞뒤로 흔들기','갑자기 손을 놓고 떨어지기'],
+    cam:'폰을 철봉 정면 2.5~3m 앞, 허리 높이에 세워요. 봉을 잡은 손부터 발끝까지 화면에 들어와야 해요. 시작 전에 봉이 단단히 고정됐는지 꼭 확인하세요.',
+    easy:'처음엔 10~20초부터 시작해요. 내려올 때는 발부터 천천히 디뎌요.'},
   burpee:{view:'side',img:[1,2,3,4,5].map(i=>'img/dog/burpee'+i+'.webp?v=2'),
     ik:[{h:960,c:'서기'},{h:900,c:'쪼그려 앉아 손 짚기'},{h:1140,c:'발 뒤로 · 몸 쭉 뻗어 버티기'},{h:900,c:'발 당겨 앉기'},{h:1020,c:'팔 뻗으며 점프!',jump:1}],
     steps:['서서 시작해요','쪼그려 앉아 두 손을 발 앞 바닥에 짚어요','두 발을 뒤로 쭉 뻗어 엎드려 버텨요. 몸은 일자로','발을 다시 손 쪽으로 당겨 쪼그려 앉아요','일어나면서 두 팔을 위로 뻗고 점프! 여기까지가 1회예요'],
@@ -1503,9 +1579,9 @@ function gImgDraw(c,W,H,t){
   const lift=i=>K[i].jump&&i===f.b&&f.u>=1?Math.sin(Math.PI*f.hp)*H*(GD[gKey].spin?.05:.1):0;
   const L=lift(f.b);
   c.fillStyle=`rgba(0,0,0,${.42-L/H*2.2})`;c.beginPath();c.ellipse(W/2,y0+ih*.955,iw*(.27-L/H*.8),5,0,0,7);c.fill();
-  const one=(i,al,sc)=>{if(al<=0)return;const br=K[i].jump||GD[gKey].spin?1:1+.012*Math.sin(t/320),k=sc*br,w=iw*k*ims[i].naturalWidth/456,h=ih*k*ims[i].naturalHeight/462;
+  const one=(i,al,sc)=>{if(al<=0)return;const br=K[i].jump||GD[gKey].spin||GD[gKey].fixed?1:1+.012*Math.sin(t/320),k=sc*br,fitK=Math.min(1,H*.97/(ih*ims[i].naturalHeight/462)),w=iw*k*fitK*ims[i].naturalWidth/456,h=ih*k*fitK*ims[i].naturalHeight/462;
     c.globalAlpha=al;c.drawImage(ims[i],W/2-w/2,y0+ih-h-lift(i),w,h);c.globalAlpha=1;};
-  if(f.u<1){const u=ease(f.u);one(f.b,1,.93+.07*u);}else one(f.b,1,1);
+  if(f.u<1){const u=ease(f.u);one(f.b,1,GD[gKey].fixed?1:.93+.07*u);}else one(f.b,1,1);
   const HE=GD[gKey].hoopE;
   if(HE){const e=HE[f.b],s=iw/456,ox=W/2-iw/2,oy=y0+ih-ih*ims[f.b].naturalHeight/462,ph=e[4]*Math.PI/180,cp=Math.cos(ph),sp=Math.sin(ph);
     const P=a=>[ox+(e[0]+e[2]*Math.cos(a)*cp-e[3]*Math.sin(a)*sp)*s,oy+(e[1]+e[2]*Math.cos(a)*sp+e[3]*Math.sin(a)*cp)*s];
@@ -1648,13 +1724,18 @@ const CUE={
   bp_jump:{g:'점프',t:'일어날 때 팔을 뻗으며 점프!',v:'팔 뻗으며 점프',s:'점프를 빼먹었어요',f:'마지막에 두 팔을 머리 위로 뻗으며 뛰어요'},
   rp_high:{g:'뛰는 높이',t:'낮고 가볍게 뛰어요',v:'낮게 뛰어요',s:'너무 높이 뛰었어요',f:'발끝으로 3~5cm만 뛰어요'},
   rp_arms:{g:'팔 위치',t:'팔꿈치를 옆구리에 붙여요',v:'팔꿈치를 붙여요',s:'팔이 몸에서 떨어졌어요',f:'팔은 고정하고 손목으로 돌려요'},
+  pl_top:{g:'턱 높이',t:'턱을 봉 위로!',v:'턱을 봉 위로',s:'턱이 봉까지 못 올라갔어요',f:'팔꿈치를 옆구리로 당겨 턱을 봉 위로 올려요'},
+  pl_ext:{g:'팔 펴기',t:'팔을 끝까지 펴고 내려와요',v:'팔을 끝까지 펴요',s:'팔을 덜 펴고 다시 올라갔어요',f:'매번 팔을 쭉 편 매달린 자세에서 시작해요'},
+  pl_kip:{g:'반동',t:'반동 줄이고 천천히',v:'반동을 줄여요',s:'몸을 흔들어 반동을 썼어요',f:'다리를 모으고 배에 힘을 줘서 흔들리지 않게 해요'},
+  hg_sh:{g:'어깨 위치',t:'어깨를 귀에서 멀리 내려요',v:'어깨를 내려요',s:'어깨가 귀 쪽으로 올라갔어요',f:'등에 힘을 줘서 어깨를 아래로 당겨요'},
+  hg_sway:{g:'몸 고정',t:'몸을 고정해요',v:'몸을 고정해요',s:'몸이 흔들렸어요',f:'다리를 모으고 배에 힘을 줘요'},
   pu_deep:{g:'내려가는 깊이',t:'가슴을 바닥 가까이 더 내려요',v:'조금 더 내려가요',s:'내려가는 깊이가 얕았어요',f:'팔꿈치가 90도가 될 때까지 가슴을 내려요'},
   pu_sag:{g:'허리 처짐',t:'허리가 처져요 · 배에 힘!',v:'배에 힘 주세요',s:'허리가 처졌어요',f:'배와 엉덩이에 힘을 줘서 몸을 일자로 유지해요'},
   pu_pike:{g:'엉덩이 높이',t:'엉덩이를 내리고 몸을 일자로',v:'엉덩이를 내려요',s:'엉덩이가 들렸어요',f:'어깨·엉덩이·발목이 일직선이 되게 해요'},
   hp_slow:{g:'속도 유지',t:'속도가 줄고 있어요 · 허리를 더 힘차게!',v:'허리를 더 힘차게',s:'중간에 속도가 줄었어요',f:'배를 앞뒤로 리듬 있게 밀어 속도를 유지해요'},
   hp_arms:{g:'팔 위치',t:'팔을 가슴 높이로 들어요',v:'팔을 들어요',s:'팔이 내려갔어요',f:'팔을 가슴 높이로 들어 후프에 닿지 않게 해요'}
 };
-const EXC={pushup:['pu_deep','pu_sag','pu_pike'],hoop:['hp_slow','hp_arms'],rope:['rp_high','rp_arms'],jack:['jk_arms','jk_legs'],squat:['sq_deep','sq_knee','sq_lean'],knee:['kn_high'],lunge:['lg_deep','lg_lean','lg_knee'],burpee:['bp_plank','bp_sag','bp_pike','bp_jump']};
+const EXC={pullup:['pl_top','pl_ext','pl_kip'],hang:['hg_sh','hg_sway'],pushup:['pu_deep','pu_sag','pu_pike'],hoop:['hp_slow','hp_arms'],rope:['rp_high','rp_arms'],jack:['jk_arms','jk_legs'],squat:['sq_deep','sq_knee','sq_lean'],knee:['kn_high'],lunge:['lg_deep','lg_lean','lg_knee'],burpee:['bp_plank','bp_sag','bp_pike','bp_jump']};
 const GOOD=['자세 좋아요! 그대로 유지','아주 정확해요!','완벽한 자세예요'];
 let cueLast=-1e9,cueT={};
 const coachable=()=>S.fcoach!==false&&runMode!=='duel'&&!!sess;
@@ -1674,6 +1755,14 @@ function fwEval(F,keys,bad){
   const say1=bad.find(k=>F.c[k]>=2);
   if(say1){cue(say1);F.good=0;}else if(!bad.length){F.good++;if(F.good>=8){cue('good');F.good=0;}}else F.good=0;
 }
+function plCue(i,keys,bad){if(i!==0||!coachable()||(phase!=='on'&&phase!=='wait'))return;const D=P[0].det;let F=D.fw;if(!F||F.s!==sess)F=D.fw={s:sess,m:{},c:{},good:0,st:D.st,reps:0};
+  fwEval(F,keys,bad);}
+function hangEdge(i,on,t){const p=P[i],s=sess;if(!s||i!==0)return;
+  if(on){if(phase==='wait'){phase='on';s.T0=t;p.t0=t;p.tLast=t;p.count=0;p.det.hg={n:0,good:0,shT:0,xs:[]};coachOff();tone(880,1320,.12,.16);buzz(20);say('시작');setGo();}}
+  else if(phase==='on'){p.tLast=t;const sec=(t-p.t0)/1000;
+    if(sec<1.5){phase='wait';p.count=0;coach('봉을 잡고 발을 떼면 시간이 흘러요',0);return;}
+    p.count=Math.round(sec*10)/10;const H=p.det.hg;if(H&&H.n){p.det.form=[H.good/H.n];p.det.hsteady=clamp(100-(H.sw||0)*20,0,100);}
+    finish();}}
 function visWatch(){
   if(!coachable()||(phase!=='on'&&phase!=='wait'))return;
   const D=P[0].det,tn=performance.now();
